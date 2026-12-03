@@ -1,0 +1,10 @@
+{
+  "name": "Rently",
+  "short_name": "Rently",
+  "description": "Rent & Lend anything nearby — rooms, gadgets, vehicles, tools & more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6f2",
+  "theme_color": "#ff6b00",
+  "icons": []
+}
