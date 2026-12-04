@@ -1,4 +1,9 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import type { SubscriptionPlan, UserProfile } from '../types';
+
+// Official Google AdMob Test Rewarded Ad Unit ID (safe for testing, replace in .env for release)
+export const TEST_ADMOB_REWARDED_ID = 'ca-app-pub-3940256099942544/5224354917';
 
 export const PREMIUM_PLANS = {
   monthly: {
@@ -21,23 +26,37 @@ export const PREMIUM_PLANS = {
   },
 };
 
+interface PlayBillingPluginInterface {
+  purchaseSubscription(options: { sku: string }): Promise<{
+    success: boolean;
+    provider?: 'google_play';
+    orderId?: string;
+    cancelled?: boolean;
+    fallbackAllowed?: boolean;
+    reason?: string;
+  }>;
+}
+
+const PlayBilling = registerPlugin<PlayBillingPluginInterface>('PlayBilling');
+
+let adMobInitialized = false;
+
+export async function initAdMob(): Promise<void> {
+  if (!Capacitor.isNativePlatform() || adMobInitialized) return;
+  try {
+    await AdMob.initialize({
+      initializeForTesting: !import.meta.env.VITE_ADMOB_REWARDED_AD_UNIT_ID,
+    });
+    adMobInitialized = true;
+  } catch {
+    // Will fallback gracefully if AdMob init fails
+  }
+}
+
 export function hasActivePremium(profile: UserProfile | null): boolean {
   if (!profile?.subscription?.active) return false;
   if (!profile.subscription.expiresAt) return true;
   return profile.subscription.expiresAt > Date.now();
-}
-
-export interface NativePlayBillingBridge {
-  purchaseSubscription?: (sku: string) => Promise<{ success: boolean; transactionId?: string }>;
-}
-
-declare global {
-  interface Window {
-    RentlyPlayBilling?: NativePlayBillingBridge;
-    RentlyAdMob?: {
-      showRewardedAd?: (adUnitId: string) => Promise<boolean>;
-    };
-  }
 }
 
 export async function purchaseGooglePlaySubscription(
@@ -49,18 +68,26 @@ export async function purchaseGooglePlaySubscription(
 }> {
   const details = PREMIUM_PLANS[plan];
 
-  // If running inside Android Capacitor / WebView with Google Play Billing bridge
-  if (window.RentlyPlayBilling?.purchaseSubscription) {
-    const res = await window.RentlyPlayBilling.purchaseSubscription(details.sku);
-    return {
-      success: res.success,
-      provider: 'google_play',
-      expiresAt: Date.now() + details.durationMs,
-    };
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await PlayBilling.purchaseSubscription({ sku: details.sku });
+      if (res.success) {
+        return {
+          success: true,
+          provider: 'google_play',
+          expiresAt: Date.now() + details.durationMs,
+        };
+      }
+      if (res.cancelled) {
+        return { success: false, provider: 'google_play', expiresAt: 0 };
+      }
+      // If sideloaded (not installed from Play Store), allow test checkout fallback
+    } catch {
+      // Fallback to test checkout
+    }
   }
 
-  // Simulated Google Play Billing checkout for Web / PWA testing
-  await new Promise((r) => setTimeout(r, 900));
+  await new Promise((r) => setTimeout(r, 800));
   return {
     success: true,
     provider: 'demo',
@@ -69,13 +96,27 @@ export async function purchaseGooglePlaySubscription(
 }
 
 export function isNativeAdMobAvailable(): boolean {
-  return Boolean(window.RentlyAdMob?.showRewardedAd);
+  return Capacitor.isNativePlatform();
 }
 
 export async function triggerNativeRewardedAd(): Promise<boolean> {
-  const unitId = import.meta.env.VITE_ADMOB_REWARDED_AD_UNIT_ID || 'ca-app-pub-demo/rewarded';
-  if (window.RentlyAdMob?.showRewardedAd) {
-    return window.RentlyAdMob.showRewardedAd(unitId);
+  if (!Capacitor.isNativePlatform()) return false;
+  const envUnit = import.meta.env.VITE_ADMOB_REWARDED_AD_UNIT_ID;
+  const adId = envUnit || TEST_ADMOB_REWARDED_ID;
+  const isTesting = !envUnit;
+
+  try {
+    await initAdMob();
+    let rewarded = false;
+    const rewardListener = await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
+      rewarded = true;
+    });
+
+    await AdMob.prepareRewardVideoAd({ adId, isTesting });
+    await AdMob.showRewardVideoAd();
+    await rewardListener.remove();
+    return rewarded;
+  } catch {
+    return false;
   }
-  return false;
 }

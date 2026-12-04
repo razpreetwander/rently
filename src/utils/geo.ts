@@ -1,3 +1,7 @@
+import { Capacitor } from '@capacitor/core';
+import { Geolocation } from '@capacitor/geolocation';
+import { Share } from '@capacitor/share';
+
 export interface Coords {
   lat: number;
   lng: number;
@@ -19,7 +23,16 @@ export function formatINR(n: number): string {
   return '₹' + new Intl.NumberFormat('en-IN').format(n);
 }
 
-export function getCurrentCoords(): Promise<Coords> {
+export async function getCurrentCoords(): Promise<Coords> {
+  if (Capacitor.isNativePlatform()) {
+    await Geolocation.requestPermissions();
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: true,
+      timeout: 8000,
+    });
+    return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+  }
+
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
       reject(new Error('Geolocation not supported'));
@@ -31,6 +44,33 @@ export function getCurrentCoords(): Promise<Coords> {
       { enableHighAccuracy: true, timeout: 8000 }
     );
   });
+}
+
+export function openWhatsApp(phone: string, text?: string): void {
+  const digits = phone.replace(/\D/g, '').slice(-10);
+  const query = text ? `?text=${encodeURIComponent(text)}` : '';
+  const url = `https://wa.me/91${digits}${query}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+export async function shareItem(title: string, text: string, url: string): Promise<boolean> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await Share.share({ title, text, url, dialogTitle: 'Share via Rently' });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
 }
 
 export function compressImage(file: File): Promise<string> {

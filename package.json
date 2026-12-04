@@ -12,8 +12,13 @@
     "start": "node server/index.js"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^9.0.0",
     "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "firebase": "^11.0.2",

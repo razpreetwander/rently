@@ -6,11 +6,13 @@ import {
   isNativeAdMobAvailable,
   triggerNativeRewardedAd,
 } from '../services/billingAndAds';
+import { openWhatsApp } from '../utils/geo';
 import type { UserProfile } from '../types';
 
 interface RewardedAdAndContactSheetProps {
   targetName: string;
   targetPhone: string;
+  itemTitle?: string;
   profile: UserProfile;
   onClose: () => void;
   onOpenPremium: () => void;
@@ -19,6 +21,7 @@ interface RewardedAdAndContactSheetProps {
 export function RewardedAdAndContactSheet({
   targetName,
   targetPhone,
+  itemTitle,
   profile,
   onClose,
   onOpenPremium,
@@ -35,28 +38,40 @@ export function RewardedAdAndContactSheet({
       return;
     }
 
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const startFallbackCountdown = () => {
+      timer = setInterval(() => {
+        setSecondsLeft((prev) => {
+          if (prev <= 1) {
+            if (timer) clearInterval(timer);
+            setAdRunning(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    };
+
     if (isNativeAdMobAvailable()) {
       triggerNativeRewardedAd().then((ok) => {
+        if (cancelled) return;
         if (ok) {
           setUnlocked(true);
           setAdRunning(false);
+        } else {
+          startFallbackCountdown();
         }
       });
-      return;
+    } else {
+      startFallbackCountdown();
     }
 
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          setAdRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+    };
   }, [isPremium]);
 
   if (!unlocked) {
@@ -89,17 +104,18 @@ export function RewardedAdAndContactSheet({
     );
   }
 
+  const waMessage = itemTitle
+    ? `Hi ${targetName}, I saw "${itemTitle}" on Rently and would like to connect.`
+    : `Hi ${targetName}, connecting with you via Rently.`;
+
   return (
     <BottomSheet title={targetName} onClose={onClose}>
       <div className="big">{targetPhone}</div>
       <button className="btn" onClick={() => (window.location.href = `tel:${targetPhone}`)}>
         <Phone size={18} /> Call Now
       </button>
-      <button
-        className="btn g"
-        onClick={() => window.open(`https://wa.me/91${targetPhone}`, '_blank')}
-      >
-        <MessageCircle size={18} color="var(--g)" /> WhatsApp
+      <button className="btn g" onClick={() => openWhatsApp(targetPhone, waMessage)}>
+        <MessageCircle size={18} color="var(--g)" /> Chat on WhatsApp
       </button>
 
       <div className="box" style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>

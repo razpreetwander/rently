@@ -11,7 +11,7 @@ import {
 import { BottomSheet } from './BottomSheet';
 import { getCategoryIcon } from '../constants/categories';
 import { requiresKycForPrice } from '../services/api';
-import { formatINR } from '../utils/geo';
+import { formatINR, shareItem } from '../utils/geo';
 import type { Listing, UserProfile } from '../types';
 
 interface ProductDetailSheetProps {
@@ -45,17 +45,14 @@ export function ProductDetailSheet({
   const specs = Object.entries(item.x || {}).filter(([, v]) => Boolean(v));
   const needsKyc = requiresKycForPrice(item.price);
 
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator
-        .share({
-          title: 'Rently',
-          text: `${item.title} (${formatINR(item.price)}/${item.per}) on Rently`,
-          url: window.location.href,
-        })
-        .catch(() => {});
-    } else {
-      onToast('Link copied / share not supported in this browser');
+  const handleShare = async () => {
+    const ok = await shareItem(
+      'Rently',
+      `${item.title} (${formatINR(item.price)}/${item.per}) on Rently`,
+      window.location.href
+    );
+    if (!ok) {
+      onToast('Share not supported in this browser');
     }
   };
 

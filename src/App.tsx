@@ -50,7 +50,7 @@ type ActiveSheet =
   | { type: 'post' }
   | { type: 'detail'; item: Listing }
   | { type: 'kyc'; reason?: string; onAfter?: () => void }
-  | { type: 'contact'; name: string; phone: string }
+  | { type: 'contact'; name: string; phone: string; itemTitle?: string }
   | { type: 'premium' };
 
 export function App() {
@@ -150,17 +150,22 @@ export function App() {
     setSheet({ type: 'none' });
   };
 
-  const openContactWithGates = (name: string, phone: string, itemPrice: number) => {
+  const openContactWithGates = (
+    name: string,
+    phone: string,
+    itemPrice: number,
+    itemTitle?: string
+  ) => {
     if (!profile) return;
     if (requiresKycForPrice(itemPrice) && !profile.kyc) {
       setSheet({
         type: 'kyc',
         reason: `This item is priced above ₹5,000. Complete Aadhaar KYC once to contact the owner.`,
-        onAfter: () => setSheet({ type: 'contact', name, phone }),
+        onAfter: () => setSheet({ type: 'contact', name, phone, itemTitle }),
       });
       return;
     }
-    setSheet({ type: 'contact', name, phone });
+    setSheet({ type: 'contact', name, phone, itemTitle });
   };
 
   const handleSendQuery = async (
@@ -483,7 +488,7 @@ export function App() {
           onToggleFav={toggleFav}
           onClose={() => setSheet({ type: 'none' })}
           onRequestContact={(it) =>
-            openContactWithGates(it.owner.name, it.owner.phone, it.price)
+            openContactWithGates(it.owner.name, it.owner.phone, it.price, it.title)
           }
           onSendQuery={handleSendQuery}
           onToast={showToast}
@@ -516,6 +521,7 @@ export function App() {
         <RewardedAdAndContactSheet
           targetName={sheet.name}
           targetPhone={sheet.phone}
+          itemTitle={sheet.itemTitle}
           profile={profile}
           onClose={() => setSheet({ type: 'none' })}
           onOpenPremium={() => setSheet({ type: 'premium' })}
