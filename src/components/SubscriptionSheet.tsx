@@ -49,7 +49,7 @@ export function SubscriptionSheet({
   };
 
   return (
-    <BottomSheet title="Rently Premium" onClose={onClose}>
+    <BottomSheet title="Rental Pass" onClose={onClose}>
       <div className="box" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <Crown size={30} color="var(--o)" />
         <div>

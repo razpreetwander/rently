@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.rently.app',
-  appName: 'Rently',
+  appName: 'Rental',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
-  MapPin,
+  ChevronRight,
+  Crown,
+  Home,
+  LayoutGrid,
   Plus,
   Search,
   SlidersHorizontal,
+  User,
 } from 'lucide-react';
 import { AuthOnboarding } from './components/AuthOnboarding';
 import { FilterSheet } from './components/FilterSheet';
@@ -14,8 +16,9 @@ import { LenderDashboard } from './components/LenderDashboard';
 import { ListingCard } from './components/ListingCard';
 import { PostListingSheet } from './components/PostListingSheet';
 import { ProductDetailSheet } from './components/ProductDetailSheet';
-import { ProfileSheet } from './components/ProfileSheet';
+import { ProfileView } from './components/ProfileView';
 import { RewardedAdAndContactSheet } from './components/RewardedAdAndContactSheet';
+import { SplashScreen } from './components/SplashScreen';
 import { SubscriptionSheet } from './components/SubscriptionSheet';
 import { CATEGORIES } from './constants/categories';
 import {
@@ -36,17 +39,17 @@ import { hasActivePremium } from './services/billingAndAds';
 import { logoutUser, subscribeToAuth, type AuthUser } from './services/firebase';
 import { DEFAULT_COORDS, kmDistance } from './utils/geo';
 import type {
-  AppMode,
   FilterState,
   Listing,
   RentalQuery,
   UserProfile,
 } from './types';
 
+type MainTab = 'rent' | 'lend' | 'profile';
+
 type ActiveSheet =
   | { type: 'none' }
   | { type: 'filter' }
-  | { type: 'profile' }
   | { type: 'post' }
   | { type: 'detail'; item: Listing }
   | { type: 'kyc'; reason?: string; onAfter?: () => void }
@@ -54,12 +57,14 @@ type ActiveSheet =
   | { type: 'premium' };
 
 export function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(() => loadLocalProfile());
-  const [mode, setMode] = useState<AppMode>(() =>
-    loadLocalProfile()?.primaryIntent === 'lend' ? 'do' : 'lo'
+  const [tab, setTab] = useState<MainTab>(() =>
+    loadLocalProfile()?.primaryIntent === 'lend' ? 'lend' : 'rent'
   );
+  const [showAllCats, setShowAllCats] = useState(false);
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [queries, setQueries] = useState<RentalQuery[]>([]);
@@ -81,9 +86,7 @@ export function App() {
   const [sheet, setSheet] = useState<ActiveSheet>({ type: 'none' });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-  };
+  const showToast = (msg: string) => setToastMsg(msg);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -138,7 +141,7 @@ export function App() {
 
   const handleProfileComplete = (p: UserProfile) => {
     handleSaveProfile(p);
-    setMode(p.primaryIntent === 'lend' ? 'do' : 'lo');
+    setTab(p.primaryIntent === 'lend' ? 'lend' : 'rent');
     showToast(`Welcome, ${p.name}!`);
   };
 
@@ -254,289 +257,339 @@ export function App() {
   );
 
   const pendingIncoming = incomingQueries.filter((q) => q.status === 'pending').length;
+  const visibleCats = showAllCats ? CATEGORIES : CATEGORIES.slice(0, 4);
 
-  if (!authReady) {
-    return (
-      <div className="empty" style={{ paddingTop: 120 }}>
-        <div className="logo" style={{ fontSize: 28 }}>
-          rently<i>.</i>
+  return (
+    <>
+      {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+
+      {!authReady ? (
+        <div className="empty" style={{ paddingTop: 140 }}>
+          <div className="brand-pill" style={{ fontSize: 30 }}>
+            rental<i>.</i>
+          </div>
+          <p style={{ marginTop: 8 }}>Loading…</p>
         </div>
-        <p style={{ marginTop: 8 }}>Loading…</p>
-      </div>
-    );
-  }
-
-  if (!authUser || !profile) {
-    return (
-      <>
+      ) : !authUser || !profile ? (
         <AuthOnboarding
           authUser={authUser}
           onAuthSuccess={setAuthUser}
           onProfileComplete={handleProfileComplete}
           onToast={showToast}
         />
-        {toastMsg && <div className="toast">{toastMsg}</div>}
-      </>
-    );
-  }
+      ) : (
+        <>
+          {tab !== 'profile' && (
+            <>
+              <div className="map-hero">
+                <div className="top-bar">
+                  <div className="brand-pill">
+                    rental<i>.</i>
+                  </div>
+                  <button className="loc-pill" onClick={() => setSheet({ type: 'filter' })}>
+                    <span className="pulse-dot" />
+                    <span>
+                      {profile.city} · {filters.radiusKm} km
+                    </span>
+                    <ChevronRight size={14} color="var(--m)" />
+                  </button>
+                </div>
+              </div>
 
-  const isRentMode = mode === 'lo';
+              <div className="sheet-body">
+                <div className="sr">
+                  <div className="sb">
+                    <Search size={19} color="var(--o)" />
+                    <input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder={
+                        tab === 'rent'
+                          ? 'Search rooms, bikes, cameras…'
+                          : 'Search your items or requests…'
+                      }
+                    />
+                  </div>
+                  <button
+                    className="fi"
+                    onClick={() => setSheet({ type: 'filter' })}
+                    aria-label="Filters"
+                  >
+                    <SlidersHorizontal size={20} />
+                  </button>
+                </div>
 
-  return (
-    <>
-      <header className="app-header">
-        <div className="top">
-          <div className="logo">
-            rently<i>.</i>
-          </div>
-          <button className="loc" onClick={() => setSheet({ type: 'filter' })}>
-            <MapPin size={15} />
-            <span>Within {filters.radiusKm} km</span>
-          </button>
-          <button
-            className="av"
-            onClick={() => setSheet({ type: 'profile' })}
-            aria-label="Profile"
-          >
-            {profile.name[0]?.toUpperCase() || 'R'}
-            {(profile.kyc || hasActivePremium(profile)) && <span className="av-badge" />}
-          </button>
-        </div>
+                {tab === 'rent' && (
+                  <>
+                    <div className="explore-head">
+                      <h2>Explore</h2>
+                      <button
+                        className="view-all-btn"
+                        onClick={() => setShowAllCats((v) => !v)}
+                      >
+                        {showAllCats ? 'Show Less' : 'View All'} <ChevronRight size={15} />
+                      </button>
+                    </div>
 
-        <div className="sr">
-          <div className="sb">
-            <Search size={19} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={
-                isRentMode
-                  ? 'Search rooms, phones, guitars…'
-                  : 'Search items or requests near you'
-              }
-            />
-          </div>
-          <button
-            className="fi"
-            onClick={() => setSheet({ type: 'filter' })}
-            aria-label="Filters"
-          >
-            <SlidersHorizontal size={21} />
-          </button>
-        </div>
-      </header>
+                    <div className="explore-grid">
+                      {visibleCats.map((c) => (
+                        <button
+                          key={c.name}
+                          className={`explore-tile ${cat === c.name ? 'on' : ''}`}
+                          onClick={() => setCat(c.name)}
+                        >
+                          <div className="explore-tile-ico">{c.icon(19)}</div>
+                          <span>{c.name}</span>
+                        </button>
+                      ))}
+                    </div>
 
-      {isRentMode && (
-        <div className="chips">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.name}
-              className={`chip ${cat === c.name ? 'on' : ''}`}
-              onClick={() => setCat(c.name)}
-            >
-              {c.icon(16)}
-              <span>{c.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
+                    {!hasActivePremium(profile) && (
+                      <div
+                        className="promo-banner"
+                        onClick={() => setSheet({ type: 'premium' })}
+                      >
+                        <div>
+                          <h3>Go Ad-Free with Rental Pass</h3>
+                          <p>Unlock contacts instantly · ₹79/mo or ₹699/yr</p>
+                        </div>
+                        <button className="promo-cta" type="button">
+                          <Crown size={12} style={{ display: 'inline', marginRight: 4 }} />
+                          Upgrade
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          )}
 
-      <div className="hero">
-        <h1>{isRentMode ? 'Rent anything, nearby' : 'Lender Dashboard'}</h1>
-        <p>
-          {isRentMode
-            ? 'Rooms, gadgets, instruments & more from people around you.'
-            : 'Manage your listed items, respond to queries, or browse requests.'}
-        </p>
-      </div>
+          <main className="fade-slide" key={tab}>
+            {tab === 'rent' && (
+              <>
+                <div className="section-title">
+                  <span>{cat === 'All' ? 'Nearby for Rent' : `${cat} Nearby`}</span>
+                  <small>{rentFeed.length} items</small>
+                </div>
 
-      <main>
-        {isRentMode ? (
-          rentFeed.length > 0 ? (
-            rentFeed.map((item) => (
-              <ListingCard
-                key={item.id}
-                item={item}
-                isFav={favs.includes(item.id)}
+                {rentFeed.length > 0 ? (
+                  rentFeed.map((item) => (
+                    <ListingCard
+                      key={item.id}
+                      item={item}
+                      isFav={favs.includes(item.id)}
+                      onToggleFav={toggleFav}
+                      onSelect={(it) => setSheet({ type: 'detail', item: it })}
+                    />
+                  ))
+                ) : (
+                  <div className="empty">
+                    <Search size={44} />
+                    <b
+                      style={{
+                        display: 'block',
+                        color: 'var(--t)',
+                        fontSize: 16,
+                        marginBottom: 4,
+                      }}
+                    >
+                      Nothing found
+                    </b>
+                    Try a wider distance or clear your filters.
+                  </div>
+                )}
+              </>
+            )}
+
+            {tab === 'lend' && (
+              <LenderDashboard
+                profile={profile}
+                myListings={myListings}
+                incomingQueries={incomingQueries}
+                wantRequests={wantRequests}
+                favs={favs}
                 onToggleFav={toggleFav}
-                onSelect={(it) => setSheet({ type: 'detail', item: it })}
+                onSelectListing={(it) => setSheet({ type: 'detail', item: it })}
+                onToggleAvailability={async (it) => {
+                  const nextAvail = !it.available;
+                  setListings((prev) =>
+                    prev.map((x) => (x.id === it.id ? { ...x, available: nextAvail } : x))
+                  );
+                  await updateListing(it.id, { available: nextAvail });
+                  showToast(nextAvail ? 'Marked available' : 'Marked as rented out');
+                }}
+                onDeleteListing={async (id) => {
+                  setListings((prev) => prev.filter((x) => x.id !== id));
+                  await deleteListing(id);
+                  showToast('Listing deleted');
+                }}
+                onRespondQuery={async (qId, status) => {
+                  setQueries((prev) =>
+                    prev.map((q) => (q.id === qId ? { ...q, status } : q))
+                  );
+                  await updateQueryStatus(qId, status);
+                  showToast(`Query ${status}`);
+                }}
+                onContactRenter={(name, phone, price) =>
+                  openContactWithGates(name, phone, price)
+                }
               />
-            ))
-          ) : (
-            <div className="empty">
-              <Search size={44} />
-              <b style={{ display: 'block', color: 'var(--t)', fontSize: 16, marginBottom: 4 }}>
-                Nothing found
-              </b>
-              Try a wider distance or clear your filters.
-            </div>
-          )
-        ) : (
-          <LenderDashboard
-            profile={profile}
-            myListings={myListings}
-            incomingQueries={incomingQueries}
-            wantRequests={wantRequests}
-            favs={favs}
-            onToggleFav={toggleFav}
-            onSelectListing={(it) => setSheet({ type: 'detail', item: it })}
-            onToggleAvailability={async (it) => {
-              const nextAvail = !it.available;
-              setListings((prev) =>
-                prev.map((x) => (x.id === it.id ? { ...x, available: nextAvail } : x))
-              );
-              await updateListing(it.id, { available: nextAvail });
-              showToast(nextAvail ? 'Marked available' : 'Marked as rented out');
-            }}
-            onDeleteListing={async (id) => {
-              setListings((prev) => prev.filter((x) => x.id !== id));
-              await deleteListing(id);
-              showToast('Listing deleted');
-            }}
-            onRespondQuery={async (qId, status) => {
-              setQueries((prev) =>
-                prev.map((q) => (q.id === qId ? { ...q, status } : q))
-              );
-              await updateQueryStatus(qId, status);
-              showToast(`Query ${status}`);
-            }}
-            onContactRenter={(name, phone, price) => openContactWithGates(name, phone, price)}
-          />
-        )}
-      </main>
+            )}
 
-      <div className="dock">
-        <button className="fab" onClick={() => setSheet({ type: 'post' })}>
-          <Plus size={18} />
-          <span>{isRentMode ? 'Post a request' : 'List an item'}</span>
-        </button>
-        <div className="nav">
-          <button
-            className={isRentMode ? 'on' : ''}
-            onClick={() => {
-              setMode('lo');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            <ArrowDown size={20} />
-            <span>Rent</span>
-          </button>
-          <button
-            className={!isRentMode ? 'on' : ''}
-            onClick={() => {
-              setMode('do');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            <ArrowUp size={20} />
-            <span>Lend</span>
-            {pendingIncoming > 0 && <span className="nav-dot" />}
-          </button>
-        </div>
-      </div>
+            {tab === 'profile' && (
+              <ProfileView
+                profile={profile}
+                sentQueries={sentQueries}
+                myListingsCount={myListings.length}
+                onSaveProfile={handleSaveProfile}
+                onOpenKyc={() => setSheet({ type: 'kyc' })}
+                onOpenPremium={() => setSheet({ type: 'premium' })}
+                onGoToLend={() => setTab('lend')}
+                onLogout={handleLogout}
+                onToast={showToast}
+              />
+            )}
+          </main>
 
-      {sheet.type === 'filter' && (
-        <FilterSheet
-          filters={filters}
-          onApply={setFilters}
-          onUpdateCoords={setCoords}
-          onClose={() => setSheet({ type: 'none' })}
-          onToast={showToast}
-        />
-      )}
+          {tab !== 'profile' && (
+            <button className="fab-float" onClick={() => setSheet({ type: 'post' })}>
+              <Plus size={18} />
+              <span>{tab === 'rent' ? 'Post Request' : 'List Item'}</span>
+            </button>
+          )}
 
-      {sheet.type === 'profile' && (
-        <ProfileSheet
-          profile={profile}
-          sentQueries={sentQueries}
-          onClose={() => setSheet({ type: 'none' })}
-          onSaveProfile={handleSaveProfile}
-          onOpenKyc={() => setSheet({ type: 'kyc' })}
-          onOpenPremium={() => setSheet({ type: 'premium' })}
-          onLogout={handleLogout}
-          onToast={showToast}
-        />
-      )}
+          <nav className="bottom-nav">
+            <button
+              className={tab === 'rent' ? 'on' : ''}
+              onClick={() => {
+                setTab('rent');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <div className="nav-ico-wrap">
+                <Home size={20} />
+              </div>
+              <span>Rent</span>
+            </button>
+            <button
+              className={tab === 'lend' ? 'on' : ''}
+              onClick={() => {
+                setTab('lend');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <div className="nav-ico-wrap">
+                <LayoutGrid size={20} />
+              </div>
+              <span>Lend</span>
+              {pendingIncoming > 0 && <span className="nav-dot" />}
+            </button>
+            <button
+              className={tab === 'profile' ? 'on' : ''}
+              onClick={() => {
+                setTab('profile');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <div className="nav-ico-wrap">
+                <User size={20} />
+              </div>
+              <span>Profile</span>
+            </button>
+          </nav>
 
-      {sheet.type === 'post' && (
-        <PostListingSheet
-          isOffer={!isRentMode}
-          profile={profile}
-          coords={coords}
-          onUpdateCoords={setCoords}
-          onClose={() => setSheet({ type: 'none' })}
-          onPublish={async (data) => {
-            const created = await createListing(data);
-            setListings((prev) =>
-              prev.some((x) => x.id === created.id) ? prev : [created, ...prev]
-            );
-            setSheet({ type: 'none' });
-            showToast('Published successfully');
-          }}
-          onRequireKyc={(reason, pendingAction) =>
-            setSheet({ type: 'kyc', reason, onAfter: pendingAction })
-          }
-          onToast={showToast}
-        />
-      )}
+          {sheet.type === 'filter' && (
+            <FilterSheet
+              filters={filters}
+              onApply={setFilters}
+              onUpdateCoords={setCoords}
+              onClose={() => setSheet({ type: 'none' })}
+              onToast={showToast}
+            />
+          )}
 
-      {sheet.type === 'detail' && (
-        <ProductDetailSheet
-          item={sheet.item}
-          profile={profile}
-          isFav={favs.includes(sheet.item.id)}
-          onToggleFav={toggleFav}
-          onClose={() => setSheet({ type: 'none' })}
-          onRequestContact={(it) =>
-            openContactWithGates(it.owner.name, it.owner.phone, it.price, it.title)
-          }
-          onSendQuery={handleSendQuery}
-          onToast={showToast}
-        />
-      )}
+          {sheet.type === 'post' && (
+            <PostListingSheet
+              isOffer={tab === 'lend'}
+              profile={profile}
+              coords={coords}
+              onUpdateCoords={setCoords}
+              onClose={() => setSheet({ type: 'none' })}
+              onPublish={async (data) => {
+                const created = await createListing(data);
+                setListings((prev) =>
+                  prev.some((x) => x.id === created.id) ? prev : [created, ...prev]
+                );
+                setSheet({ type: 'none' });
+                showToast('Published successfully');
+              }}
+              onRequireKyc={(reason, pendingAction) =>
+                setSheet({ type: 'kyc', reason, onAfter: pendingAction })
+              }
+              onToast={showToast}
+            />
+          )}
 
-      {sheet.type === 'kyc' && (
-        <KycSheet
-          profile={profile}
-          reason={sheet.reason}
-          onClose={() => setSheet({ type: 'none' })}
-          onVerified={(last4) => {
-            const updated: UserProfile = {
-              ...profile,
-              kyc: true,
-              aadhaarLast4: last4,
-              kycAgreedAt: Date.now(),
-            };
-            handleSaveProfile(updated);
-            showToast('Aadhaar KYC verified!');
-            const nextAction = sheet.onAfter;
-            setSheet({ type: 'none' });
-            nextAction?.();
-          }}
-          onToast={showToast}
-        />
-      )}
+          {sheet.type === 'detail' && (
+            <ProductDetailSheet
+              item={sheet.item}
+              profile={profile}
+              isFav={favs.includes(sheet.item.id)}
+              onToggleFav={toggleFav}
+              onClose={() => setSheet({ type: 'none' })}
+              onRequestContact={(it) =>
+                openContactWithGates(it.owner.name, it.owner.phone, it.price, it.title)
+              }
+              onSendQuery={handleSendQuery}
+              onToast={showToast}
+            />
+          )}
 
-      {sheet.type === 'contact' && (
-        <RewardedAdAndContactSheet
-          targetName={sheet.name}
-          targetPhone={sheet.phone}
-          itemTitle={sheet.itemTitle}
-          profile={profile}
-          onClose={() => setSheet({ type: 'none' })}
-          onOpenPremium={() => setSheet({ type: 'premium' })}
-        />
-      )}
+          {sheet.type === 'kyc' && (
+            <KycSheet
+              profile={profile}
+              reason={sheet.reason}
+              onClose={() => setSheet({ type: 'none' })}
+              onVerified={(last4) => {
+                const updated: UserProfile = {
+                  ...profile,
+                  kyc: true,
+                  aadhaarLast4: last4,
+                  kycAgreedAt: Date.now(),
+                };
+                handleSaveProfile(updated);
+                showToast('Aadhaar KYC verified!');
+                const nextAction = sheet.onAfter;
+                setSheet({ type: 'none' });
+                nextAction?.();
+              }}
+              onToast={showToast}
+            />
+          )}
 
-      {sheet.type === 'premium' && (
-        <SubscriptionSheet
-          profile={profile}
-          onClose={() => setSheet({ type: 'none' })}
-          onSubscribed={(sub) => {
-            handleSaveProfile({ ...profile, subscription: sub });
-          }}
-          onToast={showToast}
-        />
+          {sheet.type === 'contact' && (
+            <RewardedAdAndContactSheet
+              targetName={sheet.name}
+              targetPhone={sheet.phone}
+              itemTitle={sheet.itemTitle}
+              profile={profile}
+              onClose={() => setSheet({ type: 'none' })}
+              onOpenPremium={() => setSheet({ type: 'premium' })}
+            />
+          )}
+
+          {sheet.type === 'premium' && (
+            <SubscriptionSheet
+              profile={profile}
+              onClose={() => setSheet({ type: 'none' })}
+              onSubscribed={(sub) => {
+                handleSaveProfile({ ...profile, subscription: sub });
+              }}
+              onToast={showToast}
+            />
+          )}
+        </>
       )}
 
       {toastMsg && <div className="toast">{toastMsg}</div>}

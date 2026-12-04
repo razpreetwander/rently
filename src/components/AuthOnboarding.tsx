@@ -79,8 +79,8 @@ export function AuthOnboarding({
     return (
       <div className="auth-screen">
         <div className="auth-card">
-          <div className="logo" style={{ fontSize: 32 }}>
-            rently<i>.</i>
+          <div className="brand-pill" style={{ fontSize: 34 }}>
+            rental<i>.</i>
           </div>
           <p style={{ color: 'var(--m)', fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
             Rent or lend rooms, electronics, bikes, instruments &amp; tools from verified people
