@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rental — Standalone Editable UI</title>
+  <meta name="theme-color" content="#ff6b00" />
+  <style>
+    :root {
+      --o: #ff6b00;
+      --o2: #ff9d2e;
+      --bg: #ffffff;
+      --bg2: #f6f7f9;
+      --c: #ffffff;
+      --t: #141414;
+      --m: #6e737b;
+      --l: #eceef2;
+      --g: #12a150;
+      --r: #e53935;
+      --sh: 0 2px 10px rgba(20, 20, 20, 0.05), 0 10px 26px rgba(20, 20, 20, 0.06);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: Inter, -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--t);
+      max-width: 560px;
+      margin: auto;
+      padding-bottom: 92px;
+      letter-spacing: -0.015em;
+      overflow-x: hidden;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    svg { flex: none; display: block; }
+
+    /* ===== Opening Splash (Orange -> White) ===== */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.45s ease, opacity 0.35s ease, transform 0.35s ease;
+    }
+    .splash-orange { background: linear-gradient(155deg, #ff6b00 0%, #ff8a1e 100%); }
+    .splash-white { background: #ffffff; }
+    .splash-exit { background: #ffffff; opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .splash-logo-wrap { text-align: center; animation: splashPop 0.65s var(--spring) both; }
+    @keyframes splashPop {
+      from { opacity: 0; transform: scale(0.76) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-wordmark {
+      font-size: 52px; font-weight: 900; letter-spacing: -0.055em; line-height: 1;
+      transition: color 0.35s ease;
+    }
+    .splash-orange .splash-wordmark { color: #141414; }
+    .splash-orange .splash-wordmark span { color: #ffffff; }
+    .splash-white .splash-wordmark, .splash-exit .splash-wordmark { color: var(--o); }
+    .splash-white .splash-wordmark span, .splash-exit .splash-wordmark span { color: #141414; }
+    .splash-tag {
+      margin-top: 10px; font-size: 13px; font-weight: 700; color: #6e737b;
+      opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .splash-white .splash-tag { opacity: 1; transform: translateY(0); }
+
+    /* ===== Map Hero + Rounded Sheet ===== */
+    .map-hero {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 26px;
+      background:
+        linear-gradient(180deg, rgba(255, 107, 0, 0.12) 0%, rgba(255, 157, 46, 0.06) 100%),
+        repeating-linear-gradient(90deg, rgba(255, 107, 0, 0.05) 0 1px, transparent 1px 36px),
+        repeating-linear-gradient(0deg, rgba(255, 107, 0, 0.05) 0 1px, transparent 1px 36px);
+      background-color: var(--bg2);
+    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-pill { font-size: 23px; font-weight: 900; letter-spacing: -0.05em; color: var(--t); }
+    .brand-pill i { color: var(--o); font-style: normal; }
+    .loc-pill {
+      display: flex; align-items: center; gap: 7px; border: 1px solid var(--l);
+      background: var(--c); color: var(--t); border-radius: 22px; padding: 7px 12px;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--g);
+      animation: pulseG 1.8s infinite;
+    }
+    @keyframes pulseG {
+      0% { box-shadow: 0 0 0 0 rgba(18, 161, 80, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(18, 161, 80, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(18, 161, 80, 0); }
+    }
+
+    .sheet-body {
+      position: relative; margin-top: -14px; background: var(--bg);
+      border-radius: 22px 22px 0 0; padding: 14px 16px 8px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Search Pill */
+    .sr { display: flex; gap: 10px; }
+    .sb {
+      flex: 1; display: flex; align-items: center; gap: 10px;
+      background: var(--bg2); border: 1.5px solid var(--l); border-radius: 26px;
+      padding: 0 16px; color: var(--m); box-shadow: 0 4px 14px rgba(255, 107, 0, 0.08);
+    }
+    .sb:focus-within { border-color: var(--o); background: var(--c); }
+    .sb input { flex: 1; border: 0; background: none; outline: 0; padding: 13px 0; font-size: 15px; color: var(--t); }
+    .fi {
+      width: 48px; height: 48px; border: 0; border-radius: 50%;
+      background: linear-gradient(135deg, var(--o), var(--o2)); color: #fff;
+      display: grid; place-items: center; box-shadow: 0 6px 16px rgba(255, 107, 0, 0.35);
+    }
+
+    /* Explore 4-Col Grid */
+    .explore-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+    .explore-head h2 { font-size: 16px; font-weight: 800; }
+    .view-all-btn { border: 0; background: none; color: var(--o); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 2px; }
+    .explore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .explore-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      border: 1.5px solid transparent; background: var(--bg2); color: var(--t);
+      border-radius: 16px; padding: 12px 6px 10px; transition: transform 0.18s var(--spring);
+    }
+    .explore-tile:active { transform: scale(0.93); }
+    .explore-tile.on { border-color: var(--o); background: rgba(255, 107, 0, 0.08); }
+    .explore-tile-ico {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--c);
+      color: var(--o); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .explore-tile.on .explore-tile-ico { background: var(--o); color: #fff; }
+    .explore-tile span { font-size: 11.5px; font-weight: 700; }
+
+    /* Promo Banner */
+    .promo-banner {
+      margin: 16px 0 6px; border-radius: 18px; padding: 14px 16px;
+      background: linear-gradient(135deg, #ff6b00 0%, #ff9529 100%); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 8px 22px rgba(255, 107, 0, 0.26); cursor: pointer;
+    }
+    .promo-banner h3 { font-size: 15px; font-weight: 800; }
+    .promo-banner p { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .promo-cta { background: #fff; color: var(--o); border: 0; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
+
+    /* Cards */
+    .section-title { margin: 16px 16px 4px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .section-title small { color: var(--m); font-size: 12.5px; font-weight: 600; }
+    .card {
+      background: var(--c); border-radius: 20px; margin: 12px 16px; overflow: hidden;
+      border: 1px solid var(--l); box-shadow: var(--sh); cursor: pointer;
+      animation: cardUp 0.38s var(--spring) both;
+    }
+    @keyframes cardUp { from { opacity: 0; transform: translateY(16px); } }
+    .im { position: relative; aspect-ratio: 16/9.5; background: linear-gradient(135deg, #ffe7d1, #ffc68d); display: grid; place-items: center; color: rgba(255, 107, 0, 0.55); }
+    .pill { position: absolute; left: 12px; bottom: 12px; background: #fff; color: #141414; border-radius: 12px; padding: 6px 11px; font-weight: 800; font-size: 15px; box-shadow: 0 4px 12px #0003; }
+    .pill small { font-weight: 600; color: var(--m); font-size: 12px; }
+    .kyc-pill { position: absolute; left: 12px; top: 12px; background: rgba(20, 20, 20, 0.8); color: #fff; border-radius: 10px; padding: 4px 9px; font-size: 11px; font-weight: 700; }
+    .ht { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); color: #141414; display: grid; place-items: center; }
+    .ht.on { color: #f0284a; }
+    .cb { padding: 13px 15px 15px; }
+    .cb h3 { font-size: 16.5px; font-weight: 700; }
+    .mt { display: flex; align-items: center; gap: 6px; color: var(--m); font-size: 13px; margin-top: 5px; }
+    .tg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+    .tg span { background: var(--bg2); border-radius: 8px; padding: 4px 9px; font-size: 11.5px; font-weight: 600; color: var(--m); }
+    .ft { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--l); font-size: 13px; font-weight: 600; }
+    .vb { display: inline-flex; align-items: center; gap: 4px; color: var(--g); font-size: 12px; font-weight: 700; }
+
+    /* FAB & 3-Tab Bottom Bar */
+    .fab-float {
+      position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 8;
+      display: flex; align-items: center; gap: 7px; border: 0;
+      background: linear-gradient(135deg, var(--o), var(--o2)); color: #fff;
+      border-radius: 26px; padding: 13px 18px; font-weight: 800; font-size: 13.5px;
+      box-shadow: 0 8px 22px rgba(255, 107, 0, 0.42);
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; z-index: 10;
+      display: flex; background: var(--c); border-top: 1px solid var(--l);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.05);
+    }
+    .bottom-nav button {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; border: 0; background: none; color: var(--m); font-size: 11.5px; font-weight: 700; padding: 6px 4px;
+    }
+    .bottom-nav button .nav-ico-wrap { padding: 4px 16px; border-radius: 16px; transition: 0.2s; }
+    .bottom-nav button.on { color: var(--t); }
+    .bottom-nav button.on .nav-ico-wrap { background: rgba(255, 107, 0, 0.16); color: var(--o); }
+
+    /* Lender & Profile */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 16px; }
+    .stat-card { background: var(--c); border: 1px solid var(--l); border-radius: 16px; padding: 14px 12px; box-shadow: var(--sh); text-align: center; }
+    .stat-card strong { display: block; font-size: 22px; font-weight: 800; color: var(--o); }
+    .stat-card span { font-size: 12px; color: var(--m); font-weight: 600; }
+
+    .profile-page { padding: 16px; }
+    .profile-page h1 { font-size: 24px; font-weight: 800; margin-bottom: 14px; }
+    .rapido-card, .rapido-menu { background: var(--c); border: 1px solid var(--l); border-radius: 18px; overflow: hidden; box-shadow: var(--sh); margin-bottom: 14px; }
+    .rapido-user-row, .rapido-menu-item {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+      border: 0; border-bottom: 1px solid var(--l); background: none; color: var(--t); text-align: left;
+    }
+    .rapido-user-row:last-child, .rapido-menu-item:last-child { border-bottom: 0; }
+    .rapido-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg2); display: grid; place-items: center; }
+    .rapido-menu-text { flex: 1; }
+    .rapido-menu-text span { display: block; font-size: 15px; font-weight: 600; }
+    .rapido-menu-text small { display: block; font-size: 12px; color: var(--m); margin-top: 2px; }
+    .rapido-badge { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: rgba(255, 107, 0, 0.14); color: var(--o); }
+
+    /* Bottom Sheet */
+    .ov { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+    .pn { background: var(--bg); width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; border-radius: 26px 26px 0 0; padding: 8px 18px 28px; animation: sl 0.3s var(--spring); }
+    @keyframes sl { from { transform: translateY(100%); } }
+    .grab { width: 42px; height: 5px; border-radius: 3px; background: var(--l); margin: 6px auto 14px; }
+    .pn h2 { font-size: 21px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .x { border: 0; background: var(--bg2); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+    label.fld { display: block; font-size: 12.5px; font-weight: 600; color: var(--m); margin: 12px 0 6px; }
+    input.inp, select.inp, textarea.inp { width: 100%; border: 1.5px solid var(--l); background: var(--bg2); color: var(--t); border-radius: 14px; padding: 12px; font-size: 15px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; background: linear-gradient(135deg, var(--o), var(--o2)); color: #fff; border-radius: 16px; padding: 15px; font-weight: 700; font-size: 15.5px; margin-top: 14px; }
+    .btn.g { background: var(--c); color: var(--t); border: 1.5px solid var(--l); }
+    .box { background: var(--c); border: 1px solid var(--l); border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .kv { display: flex; justify-content: space-between; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--l); }
+    .kv:last-child { border: 0; }
+    .kv span { color: var(--m); }
+    #toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--t); color: #fff; padding: 11px 18px; border-radius: 14px; z-index: 60; display: none; font-size: 13.5px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Opening Splash Screen -->
+  <div id="splash" class="splash splash-orange">
+    <div class="splash-logo-wrap">
+      <div class="splash-wordmark">rental<span>.</span></div>
+      <div class="splash-tag">Rent &amp; Lend Anything Nearby</div>
+    </div>
+  </div>
+
+  <!-- 2. Main App Container -->
+  <div id="app"></div>
+
+  <!-- 3. Floating Action Button & 3-Tab Bottom Navigation -->
+  <button id="fab" class="fab-float" onclick="openPostSheet()">+ Post Request</button>
+  <nav class="bottom-nav">
+    <button id="tab-rent" class="on" onclick="switchTab('rent')">
+      <div class="nav-ico-wrap">🏠</div>
+      <span>Rent</span>
+    </button>
+    <button id="tab-lend" onclick="switchTab('lend')">
+      <div class="nav-ico-wrap">📦</div>
+      <span>Lend</span>
+    </button>
+    <button id="tab-profile" onclick="switchTab('profile')">
+      <div class="nav-ico-wrap">👤</div>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <div id="modal-root"></div>
+  <div id="toast"></div>
+
+  <script>
+    // ===== Sample Data & State =====
+    let currentTab = 'rent';
+    let currentCat = 'All';
+    let showAllCats = false;
+    let searchQ = '';
+    let favs = [];
+    let isPremium = false;
+    let isKycVerified = false;
+
+    const CATS = [
+      { name: 'All', ico: '⊞' },
+      { name: 'Rooms', ico: '🏠' },
+      { name: 'Electronics', ico: '📱' },
+      { name: 'Vehicles', ico: '🏍️' },
+      { name: 'Music', ico: '🎸' },
+      { name: 'Furniture', ico: '🛋️' },
+      { name: 'Appliances', ico: '❄️' },
+      { name: 'Tools', ico: '🔧' },
+      { name: 'Others', ico: '📦' }
+    ];
+
+    const LISTINGS = [
+      { id: 1, type: 'offer', title: 'Bright 1BHK near metro', cat: 'Rooms', price: 7500, per: 'month', dep: 15000, area: 'Laxmi Nagar, Delhi', dist: '1.8 km', tags: ['1BHK', 'Semi', 'AC'], owner: 'Rakesh S.', phone: '9811234567', verified: true, desc: '24x7 water, balcony, 5 min walk to metro.' },
+      { id: 2, type: 'offer', title: 'iPhone 14 for a week', cat: 'Electronics', price: 350, per: 'day', dep: 12000, area: 'Connaught Place', dist: '2.4 km', tags: ['Like new', 'Apple'], owner: 'Aman K.', phone: '9818765432', verified: true, desc: 'Charger & MagSafe case included.' },
+      { id: 3, type: 'offer', title: 'Yamaha acoustic guitar', cat: 'Music', price: 250, per: 'day', dep: 3000, area: 'Hauz Khas', dist: '4.1 km', tags: ['Good', 'Yamaha'], owner: 'Neha M.', phone: '9871239876', verified: false, desc: 'Comes with gig bag & picks.' },
+      { id: 4, type: 'offer', title: 'Royal Enfield Classic 350', cat: 'Vehicles', price: 1200, per: 'day', dep: 5000, area: 'Karol Bagh', dist: '3.2 km', tags: ['Excellent', 'Helmet'], owner: 'Amit D.', phone: '9899112233', verified: true, desc: 'Valid RC & insurance included.' }
+    ];
+
+    const inr = n => '₹' + new Intl.NumberFormat('en-IN').format(n);
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.style.display = 'none', 2400);
+    }
+
+    // ===== Splash Animation =====
+    setTimeout(() => document.getElementById('splash').className = 'splash splash-white', 750);
+    setTimeout(() => document.getElementById('splash').className = 'splash splash-exit', 1350);
+    setTimeout(() => document.getElementById('splash').remove(), 1700);
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['rent', 'lend', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).className = t === tab ? 'on' : '';
+      });
+      const fab = document.getElementById('fab');
+      fab.style.display = tab === 'profile' ? 'none' : 'flex';
+      fab.textContent = tab === 'rent' ? '+ Post Request' : '+ List Item';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (currentTab === 'profile') {
+        app.innerHTML = renderProfile();
+        return;
+      }
+
+      const visibleCats = showAllCats ? CATS : CATS.slice(0, 4);
+      const filtered = LISTINGS.filter(l =>
+        (currentCat === 'All' || l.cat === currentCat) &&
+        (!searchQ || (l.title + l.area + l.cat).toLowerCase().includes(searchQ.toLowerCase()))
+      );
+
+      app.innerHTML = `
+        <div class="map-hero">
+          <div class="top-bar">
+            <div class="brand-pill">rental<i>.</i></div>
+            <button class="loc-pill" onclick="toast('Location filter tapped')">
+              <span class="pulse-dot"></span>
+              <span>Delhi · 25 km</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-body">
+          <div class="sr">
+            <div class="sb">
+              <span>🔍</span>
+              <input value="${searchQ}" oninput="searchQ=this.value;render()" placeholder="Search rooms, bikes, cameras…" />
+            </div>
+            <button class="fi" onclick="toast('Filters tapped')">⚙️</button>
+          </div>
+
+          ${currentTab === 'rent' ? `
+            <div class="explore-head">
+              <h2>Explore</h2>
+              <button class="view-all-btn" onclick="showAllCats=!showAllCats;render()">
+                ${showAllCats ? 'Show Less' : 'View All'} ›
+              </button>
+            </div>
+            <div class="explore-grid">
+              ${visibleCats.map(c => `
+                <button class="explore-tile ${currentCat === c.name ? 'on' : ''}" onclick="currentCat='${c.name}';render()">
+                  <div class="explore-tile-ico">${c.ico}</div>
+                  <span>${c.name}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${!isPremium ? `
+              <div class="promo-banner" onclick="openPremiumSheet()">
+                <div>
+                  <h3>Go Ad-Free with Rental Pass</h3>
+                  <p>Unlock contacts instantly · ₹79/mo or ₹699/yr</p>
+                </div>
+                <button class="promo-cta">Upgrade</button>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="stats-grid">
+              <div class="stat-card"><strong>2</strong><span>My Listings</span></div>
+              <div class="stat-card"><strong>3</strong><span>Queries</span></div>
+              <div class="stat-card"><strong>1</strong><span>Pending</span></div>
+            </div>
+          `}
+        </div>
+
+        ${currentTab === 'rent' ? `
+          <div class="section-title">
+            <span>${currentCat === 'All' ? 'Nearby for Rent' : currentCat + ' Nearby'}</span>
+            <small>${filtered.length} items</small>
+          </div>
+          ${filtered.map(l => `
+            <div class="card" onclick="openDetail(${l.id})">
+              <div class="im">
+                <span style="font-size:44px">📦</span>
+                <div class="pill">${inr(l.price)}<small> / ${l.per}</small></div>
+                ${l.price > 5000 ? '<div class="kyc-pill">KYC &gt; ₹5,000</div>' : ''}
+                <button class="ht ${favs.includes(l.id) ? 'on' : ''}" onclick="event.stopPropagation();toggleFav(${l.id})">
+                  ${favs.includes(l.id) ? '❤️' : '🤍'}
+                </button>
+              </div>
+              <div class="cb">
+                <h3>${l.title}</h3>
+                <div class="mt">📍 ${l.area} · ${l.dist} away</div>
+                <div class="tg">${l.tags.map(t => `<span>${t}</span>`).join('')}</div>
+                <div class="ft">
+                  <span>${l.owner}</span>
+                  <span class="vb">${l.verified ? '🛡️ Verified' : 'Standard'}</span>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        ` : `
+          <div style="padding:0 16px">
+            <div class="box">
+              <b>Incoming Query: Bright 1BHK near metro</b>
+              <p style="font-size:13px;color:var(--m);margin-top:4px">From Priya T. · 3 months · "Hi, is this available from Monday?"</p>
+              <button class="btn" onclick="toast('Query Accepted!')">Accept Query</button>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderProfile() {
+      return `
+        <div class="profile-page">
+          <h1>Profile</h1>
+          <div class="rapido-card">
+            <button class="rapido-user-row" onclick="toast('Edit Profile')">
+              <div class="rapido-avatar">👤</div>
+              <div style="flex:1">
+                <div style="font-weight:700;font-size:16px">Rahul Sharma</div>
+                <div style="font-size:12.5px;color:var(--m)">9811234567 · Delhi</div>
+              </div>
+              <span>›</span>
+            </button>
+            <button class="rapido-user-row" onclick="isKycVerified=!isKycVerified;toast('KYC toggled');render()">
+              <div class="rapido-avatar" style="background:#fff3e0;color:var(--o)">🛡️</div>
+              <div style="flex:1">
+                <div style="font-weight:700;font-size:15px">${isKycVerified ? 'Aadhaar KYC Verified' : 'KYC Not Verified'}</div>
+                <div style="font-size:12.5px;color:var(--m)">No KYC ≤ ₹5,000 · Tap to verify for &gt; ₹5,000</div>
+              </div>
+              <span>›</span>
+            </button>
+          </div>
+
+          <div class="rapido-menu">
+            <button class="rapido-menu-item" onclick="openPremiumSheet()">
+              <span>👑</span>
+              <div class="rapido-menu-text">
+                <span>Rental Pass (Ad-Free)</span>
+                <small>₹79/month or ₹699/year via Google Play</small>
+              </div>
+              <span class="rapido-badge">${isPremium ? 'ACTIVE' : 'GO AD-FREE'}</span>
+            </button>
+            <button class="rapido-menu-item" onclick="toast('My Sent Queries')">
+              <span>💬</span>
+              <div class="rapido-menu-text">
+                <span>My Sent Queries</span>
+                <small>Track your rental requests</small>
+              </div>
+              <span>›</span>
+            </button>
+            <button class="rapido-menu-item" onclick="switchTab('lend')">
+              <span>📦</span>
+              <div class="rapido-menu-text">
+                <span>My Listed Items</span>
+                <small>Manage items you are lending</small>
+              </div>
+              <span>›</span>
+            </button>
+            <button class="rapido-menu-item" onclick="toast('Signed out')">
+              <span>🚪</span>
+              <div class="rapido-menu-text">
+                <span style="color:var(--r)">Sign Out</span>
+                <small>rahul.sharma@gmail.com</small>
+              </div>
+              <span>›</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFav(id) {
+      favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+      render();
+    }
+
+    function openSheet(html) {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="ov" onclick="if(event.target===this)closeSheet()">
+          <div class="pn"><div class="grab"></div>${html}</div>
+        </div>`;
+    }
+    function closeSheet() { document.getElementById('modal-root').innerHTML = ''; }
+
+    function openDetail(id) {
+      const l = LISTINGS.find(x => x.id === id);
+      openSheet(`
+        <h2><span>${l.title}</span><button class="x" onclick="closeSheet()">✕</button></h2>
+        <div style="font-size:24px;font-weight:800;color:var(--o)">${inr(l.price)} <small style="font-size:14px;color:var(--m)">/ ${l.per}</small></div>
+        <p style="margin-top:10px;font-size:14px;color:var(--m)">📍 ${l.area} · ${l.dist} away</p>
+        <p style="margin-top:10px;font-size:14.5px">${l.desc}</p>
+        <div class="box">
+          <div class="kv"><span>Security Deposit</span><b>${inr(l.dep)}</b></div>
+          <div class="kv"><span>KYC</span><b>${l.price > 5000 ? 'Aadhaar Required (> ₹5,000)' : 'No KYC Needed'}</b></div>
+          <div class="kv"><span>Owner</span><b>${l.owner}</b></div>
+        </div>
+        <button class="btn" onclick="toast('Query sent!')">Send Rental Query</button>
+        <button class="btn g" onclick="openWhatsApp('${l.phone}', '${l.title}')">💬 WhatsApp / Call</button>
+      `);
+    }
+
+    function openWhatsApp(phone, title) {
+      if (!isPremium) {
+        toast('Rewarded Ad would play here (Skipped in Rental Pass)');
+      }
+      window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent('Hi, I saw "' + title + '" on Rental'), '_blank');
+    }
+
+    function openPostSheet() {
+      openSheet(`
+        <h2><span>${currentTab === 'lend' ? 'List an Item' : 'Post a Request'}</span><button class="x" onclick="closeSheet()">✕</button></h2>
+        <label class="fld">Title</label><input class="inp" placeholder="e.g. Canon DSLR Camera" />
+        <label class="fld">Price (₹)</label><input class="inp" type="number" placeholder="1500" />
+        <label class="fld">Area</label><input class="inp" placeholder="Locality" />
+        <button class="btn" onclick="closeSheet();toast('Published!')">Publish</button>
+      `);
+    }
+
+    function openPremiumSheet() {
+      openSheet(`
+        <h2><span>Rental Pass (Ad-Free)</span><button class="x" onclick="closeSheet()">✕</button></h2>
+        <div class="box"><b>Monthly Plan</b> — ₹79 / month</div>
+        <div class="box"><b>Yearly Plan</b> — ₹699 / year (Save 26%)</div>
+        <button class="btn" onclick="isPremium=true;closeSheet();toast('Rental Pass Activated!');render()">Pay via Google Play</button>
+      `);
+    }
+
+    render();
+  </script>
+</body>
+</html>

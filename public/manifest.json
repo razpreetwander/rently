@@ -4,7 +4,7 @@
   "description": "Rent & Lend anything nearby — rooms, gadgets, vehicles, tools & more.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ff6b00",
-  "theme_color": "#ff6b00",
+  "background_color": "#FFC400",
+  "theme_color": "#FFC400",
   "icons": []
 }

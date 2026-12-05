@@ -1,14 +1,1091 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ff6b00" />
-    <title>Rental — Rent &amp; Lend Anything Nearby</title>
-    <link rel="manifest" href="/manifest.json" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rental. | Rent anything nearby</title>
+<meta name="theme-color" content="#FFC400">
+<style>
+:root{--y:#FFC400;--yl:#FFF4CC;--k:#0f0f10;--m:#767a82;--l:#ececef;--bg:#fff;--bg2:#f6f6f8;--g:#13a24f;--r:#e5383b;--sp:cubic-bezier(.22,1,.36,1);color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--k);max-width:520px;margin:auto;padding:env(safe-area-inset-top,0px) 0 calc(86px + env(safe-area-inset-bottom,0px));letter-spacing:-.015em;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:inherit}
+.ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+#sp{position:fixed;inset:0;z-index:99;background:var(--y);display:grid;place-items:center;overflow:hidden;clip-path:circle(150% at 50% 50%);transition:clip-path .85s cubic-bezier(.7,0,.2,1)}
+#sp.go{clip-path:circle(0% at 50% 50%)}
+.ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid rgba(0,0,0,.18);opacity:0;animation:rg 1.8s 1.05s ease-out infinite}
+.ring:nth-child(2){animation-delay:1.35s}.ring:nth-child(3){animation-delay:1.65s}
+@keyframes rg{0%{transform:scale(1);opacity:.7}100%{transform:scale(22);opacity:0}}
+.wm{display:flex;align-items:baseline;font-size:64px;font-weight:800;letter-spacing:-.06em;line-height:1}
+.wm b{display:inline-block;opacity:0;transform:translateY(60px) rotate(8deg);animation:lt .7s var(--sp) forwards;animation-delay:calc(var(--i)*.07s + .2s)}
+.wm .d{width:.2em;height:.2em;border-radius:50%;background:#fff;margin-left:.04em;opacity:0;transform:translateY(-200px) scale(.6);animation:dr .9s .75s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes lt{to{opacity:1;transform:none}}@keyframes dr{60%{opacity:1}100%{opacity:1;transform:none}}
+.sl{position:absolute;bottom:56px;font-size:13px;font-weight:700;opacity:0;animation:fi .6s 1.3s forwards}@keyframes fi{to{opacity:.65}}
+/* header */
+.hd{padding:12px 18px 0;display:flex;align-items:center;gap:10px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--y);display:grid;place-items:center;flex:none}
+.lp{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:22px;height:44px;padding:0 14px;font-size:13px;font-weight:700}
+.lp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp em{font-style:normal;color:var(--m);margin-left:auto;flex:none}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;position:relative;flex:none}
+.ib u{position:absolute;top:11px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--y);border:2px solid var(--bg2)}
+.hi{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.045em;margin:18px 18px 16px}
+.hi span{background:linear-gradient(transparent 62%,var(--y) 62%)}
+.sb{margin:0 18px;display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border-radius:28px;border:1.5px solid var(--l);box-shadow:0 8px 24px rgba(0,0,0,.07);position:relative}
+.sb:after{content:"";position:absolute;left:28%;right:28%;bottom:-2px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--y),transparent)}
+.sb input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:16px;font-weight:600;color:var(--k)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:24px 18px 12px}
+.sec h2{font-size:19px;font-weight:800;letter-spacing:-.04em}.sec small{font-size:12.5px;color:var(--m);font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;padding:0 18px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;text-align:center}
+.ct span{width:100%;aspect-ratio:1;max-width:72px;border-radius:22px;background:var(--bg2);display:grid;place-items:center;transition:transform .25s var(--sp)}
+.ct:active span{transform:scale(.9)}.ct.on span{background:var(--y)}
+.chips{display:flex;gap:8px;padding:0 18px 14px;overflow-x:auto}
+.chip{flex:none;border-radius:18px;background:var(--bg2);padding:9px 14px;font-size:13px;font-weight:700;border:1.5px solid transparent}
+.chip.on{background:var(--yl);border-color:var(--y)}
+.list{display:flex;flex-direction:column;gap:12px;padding:0 18px}
+.cd{display:flex;gap:14px;padding:12px;border-radius:24px;border:1px solid var(--l);position:relative;transition:transform .2s var(--sp)}.cd:active{transform:scale(.98)}
+.th{width:96px;height:96px;border-radius:18px;background:var(--yl);display:grid;place-items:center;flex:none;position:relative}
+.th em{position:absolute;left:6px;bottom:6px;background:var(--k);color:#fff;border-radius:8px;padding:2px 7px;font-size:10px;font-style:normal;font-weight:800}
+.ci{flex:1;min-width:0;display:flex;flex-direction:column}.ci h3{font-size:15.5px;font-weight:800;letter-spacing:-.03em;padding-right:30px;line-height:1.2}
+.lo{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--m);font-weight:600;margin-top:5px}
+.pr{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between}.pr b{font-size:18px;font-weight:800;letter-spacing:-.04em}.pr small{font-size:12px;color:var(--m);font-weight:600}
+.vf{display:flex;align-items:center;gap:3px;color:var(--g);font-size:11.5px;font-weight:700}
+.hb{position:absolute;right:10px;top:10px;width:32px;height:32px;display:grid;place-items:center;color:var(--m)}.hb.on{color:var(--r)}.hb.on .ic{fill:currentColor}
+.empty{text-align:center;color:var(--m);font-weight:600;padding:36px 30px;font-size:14px}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--l);display:flex;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--m)}
+.nav .p{width:54px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .25s}.nav button.on{color:var(--k)}.nav button.on .p{background:var(--y)}
+/* buttons / forms */
+.btn{width:100%;background:var(--y);color:#111;font-weight:800;font-size:15px;border-radius:18px;padding:15px;display:flex;justify-content:center;gap:8px;align-items:center}
+.btn.k{background:var(--k);color:#fff}.btn.o{background:var(--bg2);color:var(--k)}
+.pad{padding:0 18px}
+.lab{font-size:13px;font-weight:800;margin:16px 0 8px;display:block}
+.in{width:100%;border:1.5px solid var(--l);border-radius:16px;padding:14px;font:inherit;font-size:15px;color:var(--k);background:var(--bg);outline:0}.in:focus{border-color:var(--y)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;background:var(--bg2);border-radius:18px;padding:4px;margin:16px 18px 6px}
+.tabs button{flex:1;text-align:center;padding:10px;border-radius:14px;font-size:13.5px;font-weight:800;color:var(--m)}.tabs button.on{background:var(--bg);color:var(--k);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{margin:0 18px 12px;padding:16px;border-radius:22px;border:1px solid var(--l)}.q b{font-size:15.5px;font-weight:800}.q p{font-size:13px;color:var(--m);margin:5px 0 12px;font-weight:500}
+.q .bd{display:inline-block;background:var(--yl);border-radius:10px;padding:4px 9px;font-size:11.5px;font-weight:800;margin-top:10px;margin-right:6px}
+.stt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 18px}.stt div{background:var(--yl);border-radius:20px;padding:16px 8px;text-align:center}.stt b{display:block;font-size:26px;font-weight:800;letter-spacing:-.05em}.stt span{font-size:11.5px;font-weight:700;color:var(--m)}
+.big{font-size:28px;font-weight:800;letter-spacing:-.05em;padding:18px 18px 8px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--l);position:relative;flex:none;transition:background .2s}.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s var(--sp)}.sw.on{background:var(--y)}.sw.on:after{transform:translateX(20px)}
+/* page */
+.pg{position:fixed;inset:0;z-index:40;background:var(--bg);max-width:520px;margin:auto;overflow-y:auto;padding:env(safe-area-inset-top,0px) 0 calc(110px + env(safe-area-inset-bottom,0px));animation:sl .35s var(--sp)}
+@keyframes sl{from{transform:translateX(40px);opacity:0}}
+.pt{display:flex;align-items:center;gap:12px;padding:12px 18px;position:sticky;top:0;background:var(--bg);z-index:3}
+.pt h1{font-size:20px;font-weight:800;letter-spacing:-.04em}
+.bk{width:42px;height:42px;border-radius:50%;background:var(--bg2);display:grid;place-items:center}
+.bar{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:auto;z-index:45;background:var(--bg);border-top:1px solid var(--l);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center}
+.bar .t{flex:none}.bar .t b{font-size:20px;font-weight:800;letter-spacing:-.04em;display:block}.bar .t small{font-size:11.5px;color:var(--m);font-weight:600}
+.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--l);font-size:14.5px;font-weight:700}.row span{color:var(--m);font-weight:600}
+.mi{display:flex;align-items:center;gap:16px;width:100%;padding:16px 22px;font-size:15.5px;font-weight:600}.mi small{display:block;font-size:12px;color:var(--m);font-weight:600;margin-top:1px}.mi .ic:last-child{margin-left:auto;color:var(--m)}
+.uc{margin:0 18px 10px;border-radius:24px;border:1px solid var(--l);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.ur{display:flex;align-items:center;gap:14px;padding:16px;width:100%}.ur+.ur{border-top:1px solid var(--l)}.ur b{display:block;font-size:16.5px;font-weight:800}.ur span{font-size:13px;color:var(--m);font-weight:600}.ur>.ic:last-child{margin-left:auto;color:var(--m)}
+.hero{margin:16px 18px;border-radius:26px;background:var(--k);color:#fff;padding:20px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-44px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:var(--y)}
+.hero h3{font-size:20px;font-weight:800;letter-spacing:-.04em;max-width:62%;line-height:1.15;position:relative}.hero p{font-size:12.5px;opacity:.7;margin:6px 0 14px;max-width:62%;position:relative}
+.hero button{position:relative;background:var(--y);color:#111;font-weight:800;font-size:13.5px;border-radius:16px;padding:11px 16px;display:inline-flex;gap:6px;align-items:center}
+.map{margin:6px 18px 0;border-radius:26px;overflow:hidden;background:#eef0f3;border:1px solid var(--l)}
+input[type=range]{width:100%;accent-color:var(--y);height:30px}
+.kmb{font-size:42px;font-weight:800;letter-spacing:-.06em;text-align:center}.kmb small{font-size:16px;color:var(--m);letter-spacing:0}
+.big2{width:84px;height:84px;border-radius:50%;background:var(--y);display:grid;place-items:center;margin:50px auto 18px}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--k);color:#fff;border-radius:22px;padding:12px 18px;font-size:13px;font-weight:700;z-index:99;display:none;white-space:nowrap}
+/* ===== v5: clean, flat, no layout shifts ===== */
+html{overflow-x:hidden}
+html.dk{--bg:#0e0e10;--bg2:#1a1a1d;--k:#f4f4f5;--l:#2a2a2e;--m:#9a9ea6;--yl:#2e2810;color-scheme:dark}
+html.dk .nav,html.dk .bar{background:#0e0e10}html.dk .hero,html.dk .map{background:#1a1a1d}html.dk .th em{background:#000}
+html.dk .btn.k{background:#f4f4f5;color:#111}html.dk #toast{background:#f4f4f5;color:#111}
+.fd{animation:fd .45s var(--sp) both;animation-delay:calc(var(--d,0)*45ms)}@keyframes fd{from{opacity:0;transform:translateY(10px)}}
+.hi span{background-repeat:no-repeat;background-position:0 100%;background-size:100% 100%;transition:background-size .9s .2s var(--sp)}
+body:not(.ready) .hi span{background-size:0 100%}
+.nav button.on .p{animation:pp .45s var(--sp)}@keyframes pp{0%{transform:scale(.7)}60%{transform:scale(1.1)}}
+.hb.on .ic{animation:hp .5s var(--sp)}@keyframes hp{0%{transform:scale(.5)}50%{transform:scale(1.35)}}
+.btn,.chip,.mi{position:relative;overflow:hidden}.btn:active,.chip:active{transform:scale(.97)}
+.btn{transition:transform .2s var(--sp)}
+.rp{position:absolute;border-radius:50%;background:rgba(0,0,0,.12);transform:scale(0);animation:rpl .55s ease-out forwards;pointer-events:none}
+@keyframes rpl{to{transform:scale(1);opacity:0}}
+.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.pg.same{animation:none}
+.pg .th[style*="190px"]{background:linear-gradient(135deg,var(--yl),#ffe27a)}html.dk .pg .th[style*="190px"]{background:linear-gradient(135deg,#2e2810,#4a3d10)}
+.stp{display:flex;gap:14px;align-items:flex-start;padding:10px 0}.stp .n{width:36px;height:36px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-weight:800;flex:none}
+.stp b{font-size:15px;font-weight:800;display:block}.stp p{font-size:13px;color:var(--m);font-weight:500;margin-top:2px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 18px}.trust div{background:var(--bg2);border-radius:20px;padding:16px 6px;text-align:center}
+.trust b{display:block;font-size:22px;font-weight:800;letter-spacing:-.05em}.trust span{font-size:11px;font-weight:700;color:var(--m)}
+.ft{text-align:center;padding:30px 20px 10px;color:var(--m);font-weight:700;font-size:13px}.ft b{display:block;font-size:26px;color:var(--k);letter-spacing:-.06em}
+.cal{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.dy{flex:none;width:52px;padding:10px 0;border-radius:16px;background:var(--bg2);text-align:center;font-size:11px;font-weight:700;color:var(--m);border:1.5px solid transparent}
+.dy b{display:block;font-size:17px;color:var(--k);margin-top:2px}.dy.x{opacity:.35;text-decoration:line-through;pointer-events:none}.dy.s{background:var(--yl);border-color:var(--y)}
+.rvw{padding:14px 0;border-bottom:1px solid var(--l);font-size:13.5px;font-weight:500;color:var(--m);line-height:1.45}.rvw b{color:var(--k);font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:3px}.rvw .ic{color:var(--y);fill:var(--y)}
+.mst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.mst div{background:var(--bg2);border-radius:18px;padding:12px 4px;text-align:center;font-size:11px;font-weight:700;color:var(--m)}.mst b{display:block;font-size:17px;color:var(--k)}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt button{border:1.5px solid var(--l);border-radius:18px;padding:14px;font-weight:800;font-size:14px;text-align:center}.opt button small{display:block;font-size:11.5px;color:var(--m);font-weight:600;margin-top:2px}.opt button.on{border-color:var(--y);background:var(--yl)}
+.cf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}.cf i{position:absolute;top:-14px;width:8px;height:14px;border-radius:2px;animation:cfa 2.3s ease-in forwards}
+@keyframes cfa{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+.big2{animation:pp2 .7s var(--sp)}@keyframes pp2{0%{transform:scale(0)}}
+.est input{margin:2px 0 8px}
+
+.sr{display:flex;align-items:center;gap:10px}.vt{width:34px;height:34px;border-radius:12px;background:var(--bg2);display:grid;place-items:center;flex:none}
+.list.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.list.g .empty{grid-column:1/-1}
+.gc{border:1px solid var(--l);border-radius:22px;overflow:hidden;min-width:0;transition:transform .2s var(--sp)}.gc:active{transform:scale(.97)}
+.gt{height:112px;background:var(--yl);display:grid;place-items:center;position:relative}.gt em{position:absolute;left:8px;bottom:8px;background:var(--k);color:var(--bg);border-radius:8px;padding:2px 7px;font-size:10px;font-style:normal;font-weight:800}
+.gt .hb{top:6px;right:6px;background:var(--bg);border-radius:50%}
+.gi{padding:10px 12px 12px}.gi b{font-size:17px;font-weight:800;letter-spacing:-.04em}.gi b small{font-size:11.5px;color:var(--m);font-weight:600}.gi h3{font-size:13.5px;font-weight:700;margin-top:3px;line-height:1.25;letter-spacing:-.02em}
+.mg{max-width:78%;padding:10px 14px;border-radius:18px;margin:8px 0;font-size:14px;font-weight:600;background:var(--bg2)}.mg.u{margin-left:auto;background:var(--y);color:#111}
+
+/* ===== v6: brand, onboarding, scooter ===== */
+body,button,input,textarea,select{font-family:'Plus Jakarta Sans',Inter,-apple-system,system-ui,sans-serif}
+:root{--sl:#111}html.dk{--sl:#f4f4f5}
+body{position:relative}
+body.home:before{content:"";position:absolute;left:0;right:0;top:0;height:320px;background:linear-gradient(#FFE680,rgba(255,244,204,.55) 55%,transparent);z-index:-1;pointer-events:none}
+html.dk body.home:before{background:linear-gradient(#3d3410,transparent)}
+.sc{display:block;flex:none}
+.sdrv{position:absolute;bottom:17%;left:0;animation:sdv 2.3s .35s cubic-bezier(.45,.1,.4,1) both}
+@keyframes sdv{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.nav{padding-top:10px}.nav button{font-size:12.5px;gap:5px}.nav .p{width:60px;height:34px;border-radius:17px}.nav button.on{font-weight:800}
+.ct span{color:#111;box-shadow:inset 0 -3px 0 rgba(0,0,0,.06)}.ct.on span{box-shadow:0 0 0 3px var(--k)}
+.ct:nth-child(8n+1) span{background:linear-gradient(135deg,#FFF3B0,#FFD84D)}.ct:nth-child(8n+2) span{background:linear-gradient(135deg,#FFE3D3,#FFB38A)}
+.ct:nth-child(8n+3) span{background:linear-gradient(135deg,#E4DBFF,#BFA9FF)}.ct:nth-child(8n+4) span{background:linear-gradient(135deg,#D3F1E0,#8FDDB1)}
+.ct:nth-child(8n+5) span{background:linear-gradient(135deg,#FFD9EA,#FFA6CE)}.ct:nth-child(8n+6) span{background:linear-gradient(135deg,#D6ECFF,#9ACFFF)}
+.ct:nth-child(8n+7) span{background:linear-gradient(135deg,#FFF0D1,#FFD08A)}.ct:nth-child(8n+8) span{background:linear-gradient(135deg,#E8EAF0,#C7CBD6)}
+.cd{border-color:transparent;box-shadow:0 6px 22px rgba(0,0,0,.07)}.th{background:linear-gradient(135deg,var(--yl),#ffe27a);color:#111}
+.hero .sc{position:absolute;right:6px;bottom:6px}
+.promo{margin:18px 18px 0;border-radius:26px;background:var(--yl);border:1.5px solid var(--l);padding:18px;min-height:150px;display:flex;align-items:center;position:relative;overflow:hidden}
+.promo b{font-size:22px;line-height:1.08;font-weight:800;letter-spacing:-.045em;display:block}.promo p{font-size:13px;font-weight:600;margin:8px 0 6px;max-width:172px}
+.promo p button{border:1.5px dashed var(--k);border-radius:8px;padding:2px 8px;font-weight:800;font-size:12.5px;margin-top:4px}.promo small{font-size:10.5px;color:var(--m);font-weight:600}
+.promo .sc{position:absolute;right:-14px;bottom:8px}
+.band{margin-top:34px;background:var(--bg2);padding:160px 22px 36px;position:relative;overflow:hidden}
+.skw{position:absolute;left:0;right:0;top:26px;color:#d5d8df}.skw .sk{display:block;width:100%;height:auto}
+.cru{position:absolute;bottom:-3px;left:0;animation:cru 9s linear infinite}@keyframes cru{from{transform:translateX(-140px)}to{transform:translateX(540px)}}
+.band h2{font-size:46px;font-weight:800;letter-spacing:-.06em;color:var(--m);opacity:.4;margin-bottom:10px}.band p{font-size:15px;font-weight:600;color:var(--m);margin-top:6px}
+.strip{margin:4px 18px 8px;border-radius:24px;background:linear-gradient(135deg,var(--yl),#ffe27a);padding:0 12px 0 18px;height:92px;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow:hidden;position:relative}
+.strip b{font-size:17px;line-height:1.15;font-weight:800;letter-spacing:-.04em;max-width:52%;color:#111;position:relative;z-index:1}
+.strip:after{content:"";position:absolute;left:0;right:0;bottom:14px;border-top:2px dashed rgba(0,0,0,.16)}.strip .sc{position:relative;z-index:1;margin-bottom:-12px}
+html.dk .strip{background:linear-gradient(135deg,#2e2810,#4a3d10)}html.dk .strip b{color:#f4f4f5}
+.sbig{position:relative;width:min(250px,72%);margin:34px auto 8px}.sbig .sc{width:100%;height:auto;animation:dv2 .9s var(--sp) both}@keyframes dv2{from{transform:translateX(-130%)}}
+.sbd{position:absolute;top:-10px;right:4px;width:46px;height:46px;border-radius:50%;background:var(--y);display:grid;place-items:center;color:#111;border:3px solid var(--bg);z-index:1}.sbd .ic{width:22px;height:22px}
+.empty .sc{margin:0 auto 10px}
+.meh{margin:14px 18px;border-radius:28px;background:var(--y);color:#111;padding:18px;display:flex;gap:14px;align-items:center}
+.mea{width:62px;height:62px;border-radius:50%;background:#111;color:var(--y);display:grid;place-items:center;font-size:26px;font-weight:800;flex:none}
+.meh b{font-size:19px;font-weight:800;letter-spacing:-.04em;display:block}.meh span{font-size:12.5px;font-weight:600;opacity:.75;line-height:1.4}
+.ver{text-align:center;color:var(--m);font-weight:600;font-size:13px;padding:24px}
+.dh{font-size:16px;font-weight:800;margin:20px 0 6px;letter-spacing:-.03em}.dp{font-size:14px;color:var(--m);font-weight:500;line-height:1.55}
+/* onboarding */
+#ob{position:fixed;inset:0;z-index:30;background:var(--bg);max-width:520px;margin:auto;overflow-y:auto;display:none;padding-bottom:120px}
+.obh{background:var(--y);height:46vh;min-height:310px;position:relative;overflow:hidden;border-radius:0 0 36px 36px}
+.obh:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:#FFD43B;right:-90px;top:50px}
+.obh .skw{top:auto;bottom:0;color:rgba(0,0,0,.14)}.obh .dv{position:absolute;bottom:-3px;left:50%;margin-left:-100px;animation:dv2 1.1s .1s var(--sp) both}
+.obl{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:24px;font-size:32px;font-weight:800;letter-spacing:-.06em;color:#111}
+.obs{padding:28px 22px}.obs h1{font-size:36px;line-height:1.04;font-weight:800;letter-spacing:-.055em}.obs p{color:var(--m);font-weight:600;font-size:14.5px;margin:10px 0 22px;line-height:1.45}
+.gb{width:100%;height:56px;border-radius:28px;border:1.5px solid var(--l);background:var(--bg);display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;font-size:15.5px;box-shadow:0 8px 24px rgba(0,0,0,.08)}.gb:active{transform:scale(.98)}
+.obs .fine{font-size:12px;text-align:center;margin:16px 0 0}.fine u{color:var(--k)}
+.obt{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 6px}
+.pb{flex:1;display:flex;gap:6px}.pb i{flex:1;height:5px;border-radius:3px;background:var(--l)}.pb i.on{background:var(--y)}
+.obp{padding:6px 18px}.obi{display:flex;justify-content:space-between;align-items:center;gap:6px}.obi h1{font-size:28px;line-height:1.08;font-weight:800;letter-spacing:-.05em}.obi p{font-size:13.5px;color:var(--m);font-weight:600;margin-top:6px;line-height:1.4}
+.gm{display:flex;align-items:center;gap:8px;background:var(--yl);border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-top:8px;word-break:break-all}
+.ph{display:flex;gap:8px}.ph span{border:1.5px solid var(--l);border-radius:16px;padding:14px;font-weight:800;font-size:15px}.opt.t3{grid-template-columns:repeat(3,1fr)}.opt.t3 button{padding:12px 6px}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--l);border-radius:18px;margin-top:10px;font-size:13.5px;font-weight:600;line-height:1.45;width:100%}
+.ck .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--l);display:grid;place-items:center;flex:none;color:#111}.ck.on{border-color:var(--y);background:var(--yl)}.ck.on .bx{background:var(--y);border-color:var(--y)}.ck u{color:var(--k)}
+.rl{list-style:none;padding:0;margin:14px 0 4px}.rl li{display:flex;gap:10px;font-size:13.5px;font-weight:600;color:var(--m);line-height:1.45;padding:7px 0}.rl .ic{color:var(--k);margin-top:2px}
+@media(prefers-reduced-motion:reduce){.sdrv,.cru,.sbig .sc,.obh .dv{animation:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 3-6h5l4 6M9 10 8 7H6"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="sofa" viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 17v2M18 17v2"/></symbol>
+<symbol id="snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9a2.2 2.2 0 0 1-3-3z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v8l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></symbol>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9S9 9 9 6.5 12 5 12 9zm0 0s3 0 3-2.5S12 5 12 9z"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z"/><path d="M4 7V6a2 2 0 0 1 2-2h10"/><circle cx="16" cy="13.5" r="1"/></symbol>
+<symbol id="scoot" viewBox="0 0 240 130"><ellipse cx="120" cy="123" rx="92" ry="4.5" fill="#000" opacity=".12"/><g stroke="var(--sl)" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><rect x="74" y="46" width="96" height="70" rx="9" fill="#FFC400"/><path d="M74 68h96M122 46v22" fill="none"/><rect x="108" y="68" width="28" height="12" rx="4" fill="#fff" stroke-width="3"/><rect x="14" y="80" width="46" height="34" rx="7" fill="#1b1b1d"/><circle cx="37" cy="97" r="10" fill="#FFC400" stroke-width="3"/><path d="M24 80v-5h14v5" fill="none" stroke-width="3"/><circle cx="198" cy="98" r="11" fill="none"/><path d="M209 98h22M222 98v9M230 98v7" fill="none"/><path d="M150 46 160 26" fill="none" stroke-width="2.5"/><g transform="translate(150 6) rotate(10)"><rect width="42" height="28" rx="7" fill="#fff"/><text x="21" y="21" font-size="17" font-weight="800" text-anchor="middle" fill="#111" stroke="none">₹</text></g></g></symbol>
+<symbol id="sky" viewBox="0 0 400 90"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 86H400M34 86V34h58v52M30 34h66M52 86V66a11 11 0 0 1 22 0v20M34 46h58M104 86V70h18v16M140 86V50M236 86V50M150 86V60h76v26M156 60a32 32 0 0 1 64 0M188 28V16M184 16h8M300 86 306 12h10l6 74M303 40h16M301 62h20M342 86V52h28v34M350 60h4M358 60h4M350 70h4M358 70h4M376 86V66h18v20"/></g></symbol>
+</defs></svg>
+
+<div id="sp"><i class="ring"></i><i class="ring"></i><i class="ring"></i>
+<div class="wm"><b style="--i:0">r</b><b style="--i:1">e</b><b style="--i:2">n</b><b style="--i:3">t</b><b style="--i:4">a</b><b style="--i:5">l</b><span class="d"></span></div>
+<div class="sl">Rent anything. Nearby.</div></div>
+
+<div id="app"></div><div id="ob"></div>
+<nav class="nav" id="nav"></nav>
+<div id="pg-root"></div><div id="toast"></div>
+
+<script>
+const ic=(n,s=22)=>`<svg class="ic" width="${s}" height="${s}"><use href="#${n}"/></svg>`;
+const $=id=>document.getElementById(id);
+const inr=n=>'₹'+new Intl.NumberFormat('en-IN').format(n);
+const CATS=[['All','grid'],['Rooms','home'],['Electronics','phone'],['Vehicles','bike'],['Music','music'],['Furniture','sofa'],['Appliances','snow'],['Tools','wrench']];
+const ICO=Object.fromEntries(CATS);
+const AREAS=['Laxmi Nagar','Connaught Place','Hauz Khas','Karol Bagh','Dwarka','Noida Sector 18','Saket','Rohini'];
+let T='rent',C='All',Q='',SORT='near',RT='open',F=[],S=[],STACK=[];
+let LOC={area:'Laxmi Nagar',km:5},ME={name:'Guest',phone:'+91 98xxxxxx00'};
+let L=[
+{id:1,t:'Bright 1BHK near metro',c:'Rooms',p:7500,per:'month',dep:15000,a:'Laxmi Nagar',km:1.8,o:'Rakesh S.',v:1,desc:'24x7 water, balcony, 5 min walk to metro. Semi-furnished with AC.',mine:0},
+{id:2,t:'iPhone 14 for a week',c:'Electronics',p:350,per:'day',dep:12000,a:'Connaught Place',km:2.4,o:'Aman K.',v:1,desc:'Charger and MagSafe case included. Battery health 92%.',mine:0},
+{id:3,t:'Yamaha acoustic guitar',c:'Music',p:250,per:'day',dep:3000,a:'Hauz Khas',km:4.1,o:'Neha M.',v:0,desc:'Comes with gig bag and picks. Fresh strings.',mine:0},
+{id:4,t:'Royal Enfield Classic 350',c:'Vehicles',p:1200,per:'day',dep:5000,a:'Karol Bagh',km:3.2,o:'Amit D.',v:1,desc:'Valid RC and insurance included. Two helmets.',mine:0},
+{id:5,t:'Bosch drill machine kit',c:'Tools',p:120,per:'day',dep:1500,a:'Saket',km:12,o:'Vikas P.',v:1,desc:'Full bit set, works on 220V.',mine:0},
+{id:6,t:'Samsung 1.5 ton split AC',c:'Appliances',p:900,per:'month',dep:4000,a:'Dwarka',km:18,o:'Sunita R.',v:0,desc:'3 star, installation not included.',mine:0},
+{id:7,t:'3 seater sofa, grey',c:'Furniture',p:600,per:'month',dep:2000,a:'Rohini',km:22,o:'Manoj T.',v:1,desc:'Clean, no stains, pickup only.',mine:0},
+{id:8,t:'Canon DSLR 200D',c:'Electronics',p:700,per:'day',dep:8000,a:'Noida Sector 18',km:27,o:'Pooja S.',v:1,desc:'18-55mm lens, 2 batteries, 64GB card.',mine:0}];
+let R=[
+{id:1,t:'Need a projector for Saturday',c:'Electronics',b:'₹500 / day',a:'Karol Bagh',km:3.1,w:'Ishaan K.',ago:'12 min ago',n:2,mine:0},
+{id:2,t:'Looking for a 2BHK for 6 months',c:'Rooms',b:'₹18,000 / month',a:'Hauz Khas',km:4.4,w:'Sneha B.',ago:'1 hr ago',n:5,mine:0},
+{id:3,t:'Ladder, 10 ft, for 2 days',c:'Tools',b:'₹200 / day',a:'Laxmi Nagar',km:0.9,w:'Dev P.',ago:'3 hr ago',n:0,mine:0},
+{id:4,t:'Bike for weekend trip to Rishikesh',c:'Vehicles',b:'₹1,000 / day',a:'Saket',km:11,w:'Tanya G.',ago:'5 hr ago',n:3,mine:0}];
+let QRY=[{id:1,t:'Bright 1BHK near metro',w:'Priya T.',m:'Is this available from Monday?',d:'3 months',s:0}];
+let RENTALS=[{t:'Yamaha acoustic guitar',s:'Active',d:'Due in 2 days',p:750}, {t:'Bosch drill machine kit',s:'Returned',d:'12 Nov',p:240}];
+let TG={push:1,msgs:1,offers:0,matches:1,sound:1,loc:1};
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2200)}
+setTimeout(()=>$('sp').classList.add('go'),1900);setTimeout(()=>$('sp').remove(),2800);
+const inR=l=>l.km<=LOC.km;
+const nav=[['req','Request','msg'],['rent','Rent','tag'],['lend','Lend','box']];
+function drawNav(){$('nav').innerHTML=nav.map(n=>`<button class="${T==n[0]?'on':''}" onclick="tab('${n[0]}')"><div class="p">${ic(n[2],20)}</div>${n[1]}</button>`).join('')}
+function tab(x){T=x;STACK=[];drawPg();draw();scrollTo({top:0})}
+function head(){return `<div class="hd"><button class="av" onclick="go('profile')">${ic('user',22)}</button><button class="lp" onclick="go('loc')">${ic('pin',16)}<span>${LOC.area}</span><em>${LOC.km} km</em>${ic('down',16)}</button><button class="ib" onclick="go('notif')">${ic('bell',20)}<u></u></button></div>`}
+
+/* ===== cards ===== */
+function card(l){return `<div class="cd" onclick="go('item',${l.id})"><div class="th">${ic(ICO[l.c],36)}<em>${l.c}</em></div><div class="ci"><h3>${l.t}</h3><div class="lo">${ic('pin',13)}${l.a} · ${l.km} km</div><div class="pr"><b>${inr(l.p)}<small> /${l.per}</small></b>${l.v?`<span class="vf">${ic('shield',14)}Verified</span>`:''}</div></div><button class="hb ${F.includes(l.id)?'on':''}" onclick="event.stopPropagation();fav(${l.id})">${ic('heart',20)}</button></div>`}
+function fav(i){F=F.includes(i)?F.filter(x=>x!=i):[...F,i];draw()}
+function items(){let f=L.filter(l=>!l.mine&&inR(l)&&(C=='All'||l.c==C)&&(!Q||(l.t+l.a+l.c).toLowerCase().includes(Q.toLowerCase())));return f.sort((a,b)=>SORT=='near'?a.km-b.km:a.p-b.p)}
+function listHTML(){const f=items();return f.length?f.map(card).join(''):`<div class="empty">Nothing within ${LOC.km} km. Try increasing the distance or post a request.</div>`}
+
+/* ===== tabs ===== */
+function draw(){drawNav();const a=$('app');
+ if(T=='rent'){a.innerHTML=head()+`<div class="hi">What do you want to <span>rent</span> today?</div>
+ <label class="sb">${ic('search',22)}<input id="q" value="${Q}" placeholder="Rooms, bikes, cameras..." oninput="Q=this.value;ls()"></label>
+ <div class="sec"><h2>Explore</h2></div><div class="cats">${CATS.map(c=>`<button class="ct ${C==c[0]?'on':''}" onclick="C='${c[0]}';draw()"><span>${ic(c[1],28)}</span>${c[0]}</button>`).join('')}</div>
+ <div class="hero"><h3>Can't find it?</h3><p>Post a request and people nearby will reach out.</p><button onclick="tab('req');go('newreq')">${ic('plus',16)}Request</button></div>
+ <div class="sec"><h2>${C=='All'?'Nearby for rent':C}</h2><small id="n">${items().length} within ${LOC.km} km</small></div>
+ <div class="chips">${[['near','Nearest'],['price','Price: low to high']].map(s=>`<button class="chip ${SORT==s[0]?'on':''}" onclick="SORT='${s[0]}';draw()">${s[1]}</button>`).join('')}</div><div class="list" id="ls">${listHTML()}</div>`}
+ else if(T=='req'){const open=R.filter(r=>!r.mine&&r.km<=LOC.km),mine=R.filter(r=>r.mine);
+ a.innerHTML=head()+`<div class="big">Requests</div><div class="pad"><button class="btn" onclick="go('newreq')">${ic('plus',18)}I need something</button></div>
+ <div class="tabs"><button class="${RT=='open'?'on':''}" onclick="RT='open';draw()">Near you</button><button class="${RT=='mine'?'on':''}" onclick="RT='mine';draw()">My requests</button></div><div style="padding-top:8px">
+ ${RT=='open'?(open.length?open.map(r=>`<div class="q"><b>${r.t}</b><p>${r.w} · ${r.ago}</p><span class="bd">${r.c}</span><span class="bd">${r.b}</span><span class="bd">${r.a} · ${r.km} km</span><button class="btn" style="margin-top:14px" onclick="go('have',${r.id})">I have this</button></div>`).join(''):`<div class="empty">No requests within ${LOC.km} km.</div>`)
+ :(mine.length?mine.map(r=>`<div class="q"><b>${r.t}</b><p>${r.n} responses · ${r.ago}</p><span class="bd">${r.c}</span><span class="bd">${r.b}</span><button class="btn o" style="margin-top:14px" onclick="R=R.filter(x=>x.id!=${r.id});draw();toast('Request closed')">Close request</button></div>`).join(''):`<div class="empty">You haven't posted any request yet. Tap "I need something".</div>`)}</div>`}
+ else{const mine=L.filter(l=>l.mine);
+ a.innerHTML=head()+`<div class="big">Lend</div><div class="stt"><div><b>${mine.length}</b><span>Listings</span></div><div><b>${QRY.filter(q=>!q.s).length}</b><span>Queries</span></div><div><b>${inr(0)}</b><span>Earned</span></div></div>
+ <div class="pad" style="margin-top:14px"><button class="btn k" onclick="go('newitem')">${ic('plus',18)}List an item</button></div>
+ <div class="sec"><h2>Rental queries</h2></div>${QRY.filter(q=>!q.s).map(q=>`<div class="q"><b>${q.t}</b><p>${q.w} · ${q.d} · "${q.m}"</p><div class="two"><button class="btn" onclick="QRY.find(x=>x.id==${q.id}).s=1;draw();toast('Accepted. Chat opened')">${ic('check',18)}Accept</button><button class="btn o" onclick="QRY.find(x=>x.id==${q.id}).s=1;draw();toast('Declined')">${ic('x',18)}Decline</button></div></div>`).join('')||'<div class="empty">No new queries.</div>'}
+ <div class="sec"><h2>My listings</h2></div>${mine.length?`<div class="list">${mine.map(card).join('')}</div>`:`<div class="empty">Nothing listed yet. List something you don't use and earn.</div>`}`}}
+function ls(){$('ls').innerHTML=listHTML();$('n').textContent=items().length+' within '+LOC.km+' km'}
+
+/* ===== pages ===== */
+function go(p,a){STACK.push([p,a]);drawPg()}
+function back(){STACK.pop();drawPg()}
+function pgh(t){return `<div class="pt"><button class="bk" onclick="back()">${ic('back',20)}</button><h1>${t}</h1></div>`}
+function drawPg(){const r=$('pg-root');if(!STACK.length){r.innerHTML='';return}
+ const [p,a]=STACK[STACK.length-1];r.innerHTML=`<div class="pg">${PAGES[p](a)}</div>`;if(p=='loc')mapUpd()}
+const rowsOf=a=>a.map(x=>`<button class="mi" onclick="${x[2]}">${ic(x[0],22)}<div>${x[1]}${x[3]?`<small>${x[3]}</small>`:''}</div>${ic('chev',18)}</button>`).join('');
+const tog=k=>`<button class="sw ${TG[k]?'on':''}" onclick="TG['${k}']=!TG['${k}'];drawPg()"></button>`;
+const PAGES={
+profile:()=>pgh('Profile')+`<div class="uc"><button class="ur" onclick="go('edit')"><div class="av">${ic('user',24)}</div><div><b>${ME.name}</b><span>${ME.phone}</span></div>${ic('chev',20)}</button><button class="ur" onclick="go('rating')"><div class="av" style="background:var(--yl)">${ic('star',22)}</div><div><b>5.00</b><span>My rating</span></div>${ic('chev',20)}</button></div>
+ <div style="padding-top:6px">${rowsOf([['receipt','My rentals',"go('rentals')"],['heart','Saved items',"go('saved')"],['wallet','Payments',"go('pay')"],['shield','KYC and safety',"go('kyc')"],['gift','Refer and earn',"go('refer')",'Get ₹50 per friend'],['bell','Notifications',"go('notif')"],['help','Help',"go('help')"],['gear','Settings',"go('set')"]])}</div>
+ <div class="pad" style="margin-top:12px"><button class="btn o" onclick="STACK=[];drawPg();toast('Logged out')">Log out</button></div>`,
+edit:()=>pgh('Edit profile')+`<div class="pad"><label class="lab">Name</label><input class="in" id="en" value="${ME.name}"><label class="lab">Phone</label><input class="in" id="ep" value="${ME.phone}" inputmode="tel"><label class="lab">Area</label><input class="in" value="${LOC.area}" disabled></div><div class="bar"><button class="btn" onclick="ME.name=$('en').value||ME.name;ME.phone=$('ep').value||ME.phone;back();toast('Saved')">Save</button></div>`,
+rating:()=>pgh('My rating')+`<div class="big2">${ic('star',40)}</div><div class="kmb">5.00</div><p class="empty">Based on 0 rentals so far. Complete rentals to build your rating.</p>`,
+saved:()=>pgh('Saved items')+(F.length?`<div class="list">${L.filter(l=>F.includes(l.id)).map(card).join('')}</div>`:`<div class="empty">Tap the heart on any item to save it here.</div>`),
+rentals:()=>pgh('My rentals')+`<div style="padding-top:8px">${RENTALS.map(r=>`<div class="q"><b>${r.t}</b><p>${r.d} · ${inr(r.p)}</p><span class="bd" ${r.s=='Active'?'style="background:#d9f5e3"':''}>${r.s}</span></div>`).join('')}</div>`,
+pay:()=>pgh('Payments')+`<div class="hero" style="margin-top:6px"><h3>Rental wallet</h3><p>Balance ${inr(0)}</p><button onclick="toast('Add money coming soon')">${ic('plus',16)}Add money</button></div><div style="padding-top:6px">${rowsOf([['card','Add card or UPI',"toast('Add payment method')"],['receipt','Transaction history',"toast('No transactions yet')"],['lock','Deposits on hold',"toast('No deposits held')",'Refunded after safe return']])}</div>`,
+kyc:()=>pgh('KYC and safety')+`<div class="pad"><div class="q" style="margin:6px 0 12px"><b>Verify your identity</b><p>Needed to rent items above ${inr(5000)} and to get the Verified badge.</p></div>${[['Phone number',1],['Aadhaar or ID',0],['Selfie check',0]].map(s=>`<div class="row"><div>${s[0]}</div><span style="color:${s[1]?'var(--g)':'var(--m)'}">${s[1]?'Done':'Pending'}</span></div>`).join('')}<div style="margin-top:20px"><button class="btn" onclick="toast('KYC flow starts here')">Continue verification</button></div></div>`,
+refer:()=>pgh('Refer and earn')+`<div class="big2">${ic('gift',38)}</div><div class="kmb">₹50<small> per friend</small></div><p class="empty">Share your code. You both get ₹50 after their first rental.</p><div class="pad"><div class="q" style="text-align:center;margin:0 0 12px"><b style="font-size:22px;letter-spacing:.1em">RENTAL50</b></div><button class="btn" onclick="toast('Code copied')">Share code</button></div>`,
+notif:()=>pgh('Notifications')+`<div class="pad">${[['push','Push notifications'],['msgs','Messages'],['matches','Matching requests nearby'],['offers','Offers and tips']].map(x=>`<div class="row" style="align-items:center"><div>${x[1]}</div>${tog(x[0])}</div>`).join('')}</div><div class="empty">No new alerts.</div>`,
+set:()=>pgh('Settings')+`<div class="pad">${[['loc','Use my current location'],['sound','Sounds']].map(x=>`<div class="row" style="align-items:center"><div>${x[1]}</div>${tog(x[0])}</div>`).join('')}</div><div style="padding-top:8px">${rowsOf([['lock','Privacy policy',"toast('Privacy policy')"],['receipt','Terms of service',"toast('Terms')"],['x','Delete account',"toast('Contact support to delete')"]])}</div><p class="empty">rental. v1.0</p>`,
+help:()=>pgh('Help')+`<div class="pad">${[['How do I rent something?','Open an item, choose days, send a request. The owner accepts and you meet to pick it up.'],['What is the deposit?','A refundable amount held until the item is returned safely.'],['How do requests work?','Post what you need. People nearby who have it will contact you.'],['Is it safe?','Verified owners have ID checked. Always inspect items at pickup.']].map(f=>`<details class="row" style="display:block"><summary style="list-style:none;cursor:pointer">${f[0]}</summary><p style="font-weight:500;color:var(--m);margin-top:8px;font-size:13.5px">${f[1]}</p></details>`).join('')}<div style="margin-top:20px"><button class="btn" onclick="toast('Support will call you')">Contact support</button></div></div>`,
+loc:()=>pgh('Rent near you')+`<div class="map"><svg id="mp" viewBox="0 0 320 220" width="100%"><g stroke="#fff" stroke-width="7" fill="none"><path d="M0 60 320 90M0 150 320 130M70 0 100 220M210 0 190 220"/></g><g stroke="#dde0e5" stroke-width="2" fill="none"><path d="M0 20 320 40M0 190 320 180M150 0 140 220M20 0 30 220M280 0 290 220"/></g><circle id="rc" cx="160" cy="110" r="60" fill="rgba(255,196,0,.28)" stroke="#FFC400" stroke-width="2.5"/><circle cx="160" cy="110" r="9" fill="#111"/><circle cx="160" cy="110" r="3.5" fill="#FFC400"/></svg></div>
+ <div class="pad"><div class="kmb" id="kmv" style="margin-top:14px"></div><input type="range" id="kmr" min="1" max="50" value="${LOC.km}" oninput="LOC.km=+this.value;mapUpd()"><div class="chips" style="padding:6px 0">${[1,3,5,10,25,50].map(k=>`<button class="chip" onclick="LOC.km=${k};drawPg()">${k} km</button>`).join('')}</div>
+ <label class="lab">Area</label><div class="chips" style="padding:0;flex-wrap:wrap">${AREAS.map(x=>`<button class="chip ${LOC.area==x?'on':''}" onclick="LOC.area='${x}';drawPg()">${x}</button>`).join('')}</div>
+ <button class="btn o" style="margin-top:16px" onclick="LOC.area='Current location';drawPg();toast('Using your current location')">${ic('locate',18)}Use my current location</button></div>
+ <div class="bar"><div class="t"><b id="cn"></b><small>items nearby</small></div><button class="btn" onclick="back();draw()">Apply</button></div>`,
+item:id=>{const l=L.find(x=>x.id==id);return pgh('Details')+`<div class="th" style="width:auto;height:190px;margin:4px 18px 0;border-radius:26px">${ic(ICO[l.c],64)}<em style="font-size:12px;padding:4px 10px">${l.c}</em></div>
+ <div class="pad"><h2 style="font-size:24px;font-weight:800;letter-spacing:-.045em;margin-top:18px">${l.t}</h2><div class="lo" style="font-size:13.5px">${ic('pin',15)}${l.a} · ${l.km} km from you</div><p style="margin:14px 0 6px;font-size:14.5px;color:var(--m);font-weight:500;line-height:1.5">${l.desc}</p>
+ <div class="row"><span>Rent</span>${inr(l.p)} / ${l.per}</div><div class="row"><span>Refundable deposit</span>${inr(l.dep)}</div><div class="row"><span>Condition</span>Good</div>
+ <div class="uc" style="margin:18px 0 0"><div class="ur"><div class="av">${ic('user',22)}</div><div><b>${l.o}</b><span>${l.v?'Verified owner':'Standard owner'}</span></div>${l.v?`<span class="vf" style="margin-left:auto">${ic('shield',16)}</span>`:''}</div></div>
+ ${l.p>5000?`<div class="q" style="margin:14px 0 0"><b>KYC needed</b><p style="margin-bottom:0">Items above ${inr(5000)} need identity verification.</p></div>`:''}</div>
+ <div class="bar"><div class="t"><b>${inr(l.p)}</b><small>per ${l.per}</small></div><button class="btn o" style="width:54px;padding:15px 0" onclick="fav(${l.id});drawPg()">${ic('heart',20)}</button><button class="btn" onclick="go('book',${l.id})">Request to rent</button></div>`},
+book:id=>{const l=L.find(x=>x.id==id);window.BK=window.BK&&window.BK.id==id?window.BK:{id,n:1};const n=BK.n,tot=l.p*n+l.dep;return pgh('Book')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${l.t}</b><p style="margin-bottom:0">${l.o} · ${l.a}</p></div>
+ <label class="lab">How many ${l.per}s</label><div class="uc" style="margin:0"><div class="ur" style="justify-content:space-between"><button class="av" style="background:var(--bg2)" onclick="BK.n=Math.max(1,BK.n-1);drawPg()">${ic('minus',20)}</button><b style="font-size:26px">${n}</b><button class="av" onclick="BK.n++;drawPg()">${ic('plus',20)}</button></div></div>
+ <label class="lab">Message to owner</label><textarea class="in" rows="3" placeholder="When do you need it?"></textarea>
+ <div style="margin-top:14px"><div class="row"><span>Rent (${n} x ${inr(l.p)})</span>${inr(l.p*n)}</div><div class="row"><span>Refundable deposit</span>${inr(l.dep)}</div><div class="row" style="font-size:17px"><span style="color:var(--k)">Total</span>${inr(tot)}</div></div></div>
+ <div class="bar"><button class="btn" onclick="RENTALS.unshift({t:'${l.t}',s:'Requested',d:'Waiting for ${l.o}',p:${l.p}*BK.n});STACK=[['done',['Request sent','${l.o} will reply soon. Track it in My rentals.']]];drawPg()">Send request</button></div>`},
+done:a=>`<div class="big2">${ic('check',42)}</div><div class="kmb" style="font-size:28px">${a[0]}</div><p class="empty">${a[1]}</p><div class="bar"><button class="btn" onclick="STACK=[];drawPg();draw()">Done</button></div>`,
+have:id=>{const r=R.find(x=>x.id==id);return pgh('Offer your item')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${r.t}</b><p style="margin-bottom:0">${r.w} wants this · ${r.b} · ${r.a}</p></div><label class="lab">Your price</label><input class="in" placeholder="${r.b}"><label class="lab">Message</label><textarea class="in" rows="3" placeholder="Describe what you have"></textarea></div><div class="bar"><button class="btn" onclick="STACK=[['done',['Offer sent','${r.w} will get a notification.']]];drawPg()">Send offer</button></div>`},
+newreq:()=>pgh('New request')+`<div class="pad"><label class="lab">What do you need?</label><input class="in" id="rt" placeholder="e.g. Projector for Saturday"><label class="lab">Category</label><div class="chips" style="padding:0;flex-wrap:wrap" id="rc2">${CATS.slice(1).map((c,i)=>`<button class="chip ${i?'':'on'}" onclick="[...document.querySelectorAll('#rc2 .chip')].forEach(x=>x.classList.remove('on'));this.classList.add('on')">${c[0]}</button>`).join('')}</div>
+ <div class="two"><div><label class="lab">Budget (₹)</label><input class="in" id="rb" inputmode="numeric" placeholder="500"></div><div><label class="lab">For how long</label><input class="in" id="rd" placeholder="2 days"></div></div><label class="lab">Pickup area</label><input class="in" value="${LOC.area} (within ${LOC.km} km)" disabled><label class="lab">Notes</label><textarea class="in" rows="3" placeholder="Any details"></textarea></div>
+ <div class="bar"><button class="btn" onclick="const t=$('rt').value.trim();if(!t)return toast('Add what you need');R.unshift({id:Date.now(),t,c:document.querySelector('#rc2 .on').textContent,b:'₹'+($('rb').value||'open')+' / '+($('rd').value||'day'),a:LOC.area,km:0,w:'You',ago:'Just now',n:0,mine:1});RT='mine';STACK=[['done',['Request posted','People within '+LOC.km+' km will see it.']]];drawPg()">Post request</button></div>`,
+newitem:()=>pgh('List an item')+`<div class="pad"><label class="lab">Item name</label><input class="in" id="it" placeholder="e.g. Canon DSLR"><label class="lab">Category</label><div class="chips" style="padding:0;flex-wrap:wrap" id="ic2">${CATS.slice(1).map((c,i)=>`<button class="chip ${i?'':'on'}" onclick="[...document.querySelectorAll('#ic2 .chip')].forEach(x=>x.classList.remove('on'));this.classList.add('on')">${c[0]}</button>`).join('')}</div>
+ <div class="two"><div><label class="lab">Rent (₹)</label><input class="in" id="ip" inputmode="numeric"></div><div><label class="lab">Per</label><select class="in" id="ipr"><option>day</option><option>week</option><option>month</option></select></div></div><label class="lab">Refundable deposit (₹)</label><input class="in" id="id" inputmode="numeric"><label class="lab">Description</label><textarea class="in" rows="3" id="idc" placeholder="Condition, what's included"></textarea></div>
+ <div class="bar"><button class="btn" onclick="const t=$('it').value.trim();if(!t||!$('ip').value)return toast('Add name and rent');L.unshift({id:Date.now(),t,c:document.querySelector('#ic2 .on').textContent,p:+$('ip').value,per:$('ipr').value,dep:+$('id').value||0,a:LOC.area,km:0,o:'You',v:0,desc:$('idc').value||'No description',mine:1});STACK=[['done',['Item listed','Nearby people can now find it.']]];drawPg()">List item</button></div>`
+};
+function mapUpd(){const k=LOC.km;$('kmv').innerHTML=k+'<small> km radius</small>';$('rc').setAttribute('r',Math.min(105,16+Math.sqrt(k)*13));$('cn').textContent=L.filter(l=>!l.mine&&inR(l)).length;const r=$('kmr');if(r)r.value=k}
+draw();
+</script>
+<script>(function(){
+const H=document.documentElement;let DK=0,VO=0,PM=0,GV=0,lastD='',lastP='';
+setTimeout(()=>document.body.classList.add('ready'),2600);
+window.TDK=()=>{DK=!DK;H.classList.toggle('dk',DK);drawPg()};
+window.fv=k=>{if(k=='v')VO=VO?0:1;else PM=PM?0:500;draw()};
+function fd(root,sel){if(!root)return;root.querySelectorAll(sel).forEach((el,i)=>{el.classList.add('fd');el.style.setProperty('--d',Math.min(i,9))});root.querySelectorAll('[data-n]').forEach(cu)}
+function cu(el){const n=+el.dataset.n,d=+(el.dataset.d||0),s=el.dataset.s||'';let t0;const f=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=(n*e).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})+s;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+items=function(){return L.filter(l=>!l.mine&&inR(l)&&(C=='All'||l.c==C)&&(!Q||(l.t+l.a+l.c).toLowerCase().includes(Q.toLowerCase()))&&(!VO||l.v)&&(!PM||l.p<=PM)).sort((a,b)=>SORT=='near'?a.km-b.km:SORT=='top'?(b.id%8)-(a.id%8):a.p-b.p)};
+function enhRent(a){
+const hr=a.querySelector('.hero'),lsx=$('ls'),sc=a.querySelectorAll('.sec')[1];
+if(hr&&lsx){hr.querySelector('h3').textContent="Didn't find it?";hr.style.margin='22px 18px 0';lsx.classList.toggle('g',!!GV);lsx.after(hr)}
+if(sc){const sm=sc.querySelector('small'),w=document.createElement('div');w.className='sr';sm.replaceWith(w);w.append(sm);w.insertAdjacentHTML('beforeend',`<button class="vt" aria-label="Change layout" onclick="GV=GV?0:1;draw()">${GV?'<svg class="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>':'<svg class="ic" width="18" height="18" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'}</button>`)}
+const ch=a.querySelector('.chips:not(.car)');if(ch)ch.insertAdjacentHTML('beforeend',`<button class="chip ${SORT=='top'?'on':''}" onclick="SORT='top';draw()">Top rated</button><button class="chip ${VO?'on':''}" onclick="fv('v')">Verified only</button><button class="chip ${PM?'on':''}" onclick="fv('p')">Under ₹500</button>`);
+a.insertAdjacentHTML('beforeend',`<div class="sec"><h2>How it works</h2></div><div class="pad">${[['Find','Search what you need within your radius.'],['Request','Pick days, message the owner, pay a refundable deposit.'],['Meet and return','Inspect at pickup, return safely, get your deposit back.']].map((s,i)=>`<div class="stp"><div class="n">${i+1}</div><div><b>${s[0]}</b><p>${s[1]}</p></div></div>`).join('')}</div>
+<div class="trust"><div><b data-n="12400" data-s="+">12,400+</b><span>Items listed</span></div><div><b data-n="3200" data-s="+">3,200+</b><span>Verified owners</span></div><div><b data-n="4.8" data-d="1">4.8</b><span>Avg rating</span></div></div>
+<div class="q" style="margin-top:14px"><b>Rent with confidence</b><p style="margin-bottom:0">ID-verified owners, refundable deposits and in-app chat. Always inspect items at pickup.</p></div><div class="ft"><b>rental.</b>Borrow more. Own less.</div>`)}
+function enhLend(a){const s=a.querySelector('.stt');if(s)s.insertAdjacentHTML('afterend',`<div class="q est" style="margin:16px 18px 0"><b>Earnings estimator</b><p>See what an idle item could earn you.</p><div class="row" style="padding-top:0"><span>Daily rent</span><b id="e1">₹500</b></div><input type="range" id="r1" min="100" max="3000" step="50" value="500" oninput="est()"><div class="row"><span>Days rented / month</span><b id="e2">8</b></div><input type="range" id="r2" min="1" max="30" value="8" oninput="est()"><div class="kmb" id="e3" style="font-size:34px;padding-top:8px">₹4,000<small> /month</small></div></div>`)}
+window.est=()=>{const p=+$('r1').value,d=+$('r2').value;$('e1').textContent='₹'+p.toLocaleString('en-IN');$('e2').textContent=d;$('e3').innerHTML='₹'+(p*d).toLocaleString('en-IN')+'<small> /month</small>'};
+
+const gcard=l=>`<div class="gc" onclick="go('item',${l.id})"><div class="gt">${ic(ICO[l.c],40)}<em>${l.c}</em><button class="hb ${F.includes(l.id)?'on':''}" onclick="event.stopPropagation();fav(${l.id})">${ic('heart',19)}</button></div><div class="gi"><b>${inr(l.p)}<small> /${l.per}</small></b><h3>${l.t}</h3><div class="lo">${ic('pin',12)}${l.a} · ${l.km} km</div>${l.v?`<span class="vf" style="margin-top:6px">${ic('shield',13)}Verified</span>`:''}</div></div>`;
+listHTML=function(){const f=items();return f.length?f.map(GV?gcard:card).join(''):`<div class="empty">Nothing within ${LOC.km} km. Try a bigger distance or post a request below.</div>`};
+window.RTB='All';
+PAGES.rentals=()=>{const f=RENTALS.filter(r=>RTB=='All'||r.s==RTB);return pgh('My rentals')+`<div class="chips" style="padding-top:6px">${['All','Active','Requested','Returned'].map(x=>`<button class="chip ${RTB==x?'on':''}" onclick="RTB='${x}';drawPg()">${x}</button>`).join('')}</div>`+(f.length?f.map(r=>{const i=RENTALS.indexOf(r);return `<div class="q"><b>${r.t}</b><p>${r.d} · ${inr(r.p)}</p><span class="bd" ${r.s=='Active'?'style="background:#d9f5e3;color:#111"':''}>${r.s}</span>${r.s=='Active'?`<div class="two" style="margin-top:12px"><button class="btn o" onclick="rx(${i},0)">Extend 1 day</button><button class="btn" onclick="rx(${i},1)">Mark returned</button></div>`:''}</div>`}).join(''):'<div class="empty">Nothing here yet.</div>')};
+window.rx=(i,m)=>{const r=RENTALS[i];if(m){r.s='Returned';r.d='Just now';toast('Returned. Deposit refund started')}else{r.d='Extended by 1 day';toast('Extended by 1 day')}drawPg()};
+window.CH={};
+PAGES.chat=id=>{const l=L.find(x=>x.id==id),m=CH[id]=CH[id]||[['o','Hi! Happy to help. Ask me anything about the '+l.t+'.']];return pgh(l.o)+`<div class="pad" style="padding-bottom:70px">${m.map(x=>`<div class="mg ${x[0]}">${x[1]}</div>`).join('')}</div><div class="chips" style="position:fixed;left:0;right:0;bottom:78px;max-width:520px;margin:auto;z-index:44;background:var(--bg);padding:8px 18px">${['Is it available?','Can you deliver?','Price negotiable?'].map(q=>`<button class="chip" onclick="cs(${id},'${q}')">${q}</button>`).join('')}</div><div class="bar"><input class="in" id="ci" placeholder="Message" style="flex:1" onkeydown="if(event.key=='Enter')cs(${id},this.value)"><button class="btn" style="width:auto;padding:15px 20px" onclick="cs(${id},$('ci').value)">Send</button></div>`};
+const bot=()=>{const g=document.querySelector('.pg');if(g)g.scrollTop=g.scrollHeight};
+window.cs=(id,t)=>{t=(t||'').trim();if(!t)return;CH[id].push(['u',t]);drawPg();bot();setTimeout(()=>{CH[id].push(['o','Yes, that works. We can fix a time for pickup.']);drawPg();bot()},900)};
+const _d=draw;draw=function(){const y=scrollY;_d();const a=$('app');if(T=='rent')enhRent(a);else if(T=='lend')enhLend(a);const k=T+C+SORT+VO+PM+GV;if(k!=lastD){lastD=k;fd(a,'.ct,.cd,.q,.stt div,.trust div')}scrollTo(0,y)};
+const _l=ls;ls=function(){_l();fd($('ls'),'.cd')};
+const pit=PAGES.item;PAGES.item=id=>{const l=L.find(x=>x.id==id),h=pit(id),n=12+l.id*7,D=new Date();
+const days=[...Array(14)].map((_,i)=>{const d=new Date(D.getTime()+i*864e5);return `<button class="dy ${(l.id+i)%5==0?'x':''}" onclick="this.classList.toggle('s')">${d.toLocaleDateString('en',{weekday:'short'})}<b>${d.getDate()}</b></button>`}).join('');
+const sim=L.filter(x=>x.c==l.c&&x.id!=l.id&&!x.mine).slice(0,2);
+return h.replace('<div class="bar">',`<div class="pad"><div class="two" style="margin-top:14px"><button class="btn o" onclick="go('chat',${l.id})">Chat with owner</button><button class="btn o" onclick="toast('Link copied')">Share</button></div><div class="mst"><div><b>${(4.2+l.id%8/10).toFixed(1)}</b>Rating</div><div><b>${n}</b>Rentals</div><div><b>&lt; 1 hr</b>Replies</div></div>
+<label class="lab">Availability</label><div class="cal">${days}</div>
+<label class="lab">Reviews</label>${[['Aman K.','Item was exactly as described. Smooth pickup.'],['Riya S.','Owner was very helpful and flexible on timing.'],['Karan M.','Great condition, would rent again.']].map(r=>`<div class="rvw"><b>${r[0]}<span style="display:flex">${ic('star',13).repeat(5)}</span></b>${r[1]}</div>`).join('')}
+<div class="q" style="margin:16px 0 0"><b>Safety tips</b><p style="margin-bottom:0">Meet in a public place, check the item together and keep chats inside the app.</p></div></div>
+${sim.length?`<div class="sec"><h2>Similar nearby</h2></div><div class="list">${sim.map(card).join('')}</div>`:''}<div class="bar">`)};
+const pbk=PAGES.book;window.BX=window.BX||'Pickup';PAGES.book=id=>pbk(id).replace('<label class="lab">Message to owner</label>',`<label class="lab">Handover</label><div class="opt">${[['Pickup','From owner'],['Delivery','To your door']].map(x=>`<button class="${BX==x[0]?'on':''}" onclick="BX='${x[0]}';drawPg()">${x[0]}<small>${x[1]}</small></button>`).join('')}</div><label class="lab">Message to owner</label>`).replace('<div class="row" style="font-size:17px">','<div class="row"><span>Service fee</span>₹0</div><div class="row" style="font-size:17px">');
+const pst=PAGES.set;PAGES.set=()=>pst().replace('<div class="pad">',`<div class="pad"><div class="row" style="align-items:center"><div>Dark mode</div><button class="sw ${DK?'on':''}" onclick="TDK()"></button></div>`);
+const _p=drawPg;drawPg=function(){const o=document.querySelector('.pg'),y=o?o.scrollTop:0,k=STACK.map(s=>s[0]+s[1]).join(),same=k==lastP;_p();const r=$('pg-root'),g=r.querySelector('.pg');
+if(same){if(g){g.classList.add('same');g.scrollTop=y}return}
+lastP=k;fd(r,'.q,.row,.uc,.rvw,.cd,.mst div,.stp');const s=STACK[STACK.length-1];if(s&&s[0]=='done'){const c=document.createElement('div');c.className='cf';for(let i=0;i<46;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;--x:${(Math.random()-.5)*160}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.4}s;background:${['#FFC400','#13a24f','#e5383b','#3b82f6','#aaa'][i%5]}`;c.appendChild(e)}r.appendChild(c)}};
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.btn,.chip,.mi');if(!t)return;const b=t.getBoundingClientRect(),s=Math.max(b.width,b.height)*2,r=document.createElement('span');r.className='rp';r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px`;t.appendChild(r);setTimeout(()=>r.remove(),600);navigator.vibrate&&navigator.vibrate(8)});
+draw();
+})();
+</script>
+<script>
+(function(){
+const SC=(w=120)=>`<svg class="sc" width="${w}" height="${Math.round(w*.5417)}" viewBox="0 0 240 130"><use href="#scoot"/></svg>`;
+const SKY='<svg class="sk" viewBox="0 0 400 90"><use href="#sky"/></svg>';
+const GG='<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+/* saved session */
+let SV=null;try{SV=JSON.parse(localStorage.getItem('rental8')||'null')}catch(e){}
+if(SV&&SV.done){Object.assign(ME,SV.ME);Object.assign(LOC,SV.LOC);F=SV.F||[]}
+const OB={on:(SV&&SV.done)?0:1,s:0,name:'',phone:'',intent:'Both',area:'',pin:'',t1:0,t2:0,email:''};window.OB=OB;
+const FL={v:0,u:0};
+window.sv=()=>{if(OB.on)return;try{localStorage.setItem('rental8',JSON.stringify({done:1,ME,LOC,F}))}catch(e){}};
+$('sp').insertAdjacentHTML('beforeend','<div class="sdrv">'+SC(170)+'</div>');
+/* nav: 4 tabs */
+nav.length=0;nav.push(['rent','Rent','home'],['req','Requests','msg'],['lend','Lend','box']); 
+head=function(){const n=ME.name&&ME.name!='Guest'?ME.name[0].toUpperCase():'';return `<div class="hd"><button class="av" onclick="tab('me')" style="font-weight:800;font-size:18px">${n||ic('user',22)}</button><button class="lp" onclick="go('loc')">${ic('pin',16)}<span>${LOC.area}</span><em>${LOC.km} km</em>${ic('down',16)}</button><button class="ib" onclick="go('notif')">${ic('bell',20)}<u></u></button></div>`};
+/* filters (fixed): Verified only / Under 500 */
+items=function(){return L.filter(l=>!l.mine&&inR(l)&&(C=='All'||l.c==C)&&(!Q||(l.t+l.a+l.c).toLowerCase().includes(Q.toLowerCase()))&&(!FL.v||l.v)&&(!FL.u||l.p<500)).sort((a,b)=>SORT=='near'?a.km-b.km:SORT=='top'?(b.id%8)-(a.id%8):a.p-b.p)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;if(k=='top')SORT='top';else FL[k]=FL[k]?0:1;draw()});
+/* blocks */
+const PROMO=`<div class="promo"><div><b>Don't buy.<br>Just rent.</b><p>Zero service fee on your first rental. Use code <button onclick="toast('Code FIRSTRENT copied')">FIRSTRENT</button></p><small>*T&amp;C apply</small></div>${SC(158)}</div>`;
+const BAND=`<div class="band"><div class="skw">${SKY}<div class="cru">${SC(96)}</div></div><h2>#rental</h2><p>🇮🇳 Made for India</p><p>❤️ Borrow more. Own less.</p></div>`;
+const CAP={kyc:'Verified people rent faster',pay:'Deposits stay safe till return',help:'Stuck? We are a tap away',set:'Make rental. yours',notif:'Stay in the loop',rentals:'Your rentals, in one place',saved:'Your favourites, saved',inbox:'Chat before you rent',terms:'The rules of renting',privacy:'Your data, your call',disclaimer:'Read before you rent',safety:'Rent safe, return smart',del:'We will miss you',refer:'Bring a friend along'};
+function emp(r){r.querySelectorAll('.empty').forEach(e=>{const p=e.previousElementSibling,g=e.closest('.pg');if(e.querySelector('.sc')||(p&&p.classList.contains('kmb'))||(g&&g.querySelector('.strip')))return;e.insertAdjacentHTML('afterbegin',SC(110))})}
+function post(){const a=$('app');document.body.classList.toggle('home',T=='rent');
+ if(T=='rent'){const ch=a.querySelector('.chips');if(ch){ch.querySelectorAll('.chip').forEach(c=>{if(/Top rated|Verified only|Under/.test(c.textContent))c.remove()});
+  ch.insertAdjacentHTML('beforeend',`<button class="chip ${SORT=='top'?'on':''}" data-f="top">Top rated</button><button class="chip ${FL.v?'on':''}" data-f="v">Verified only</button><button class="chip ${FL.u?'on':''}" data-f="u">Under ₹500</button>`)}
+  const sb=a.querySelector('.sb');if(sb)sb.insertAdjacentHTML('afterend',PROMO);const f=a.querySelector('.ft');if(f)f.outerHTML=BAND;
+  a.querySelectorAll('.hero').forEach(h=>h.insertAdjacentHTML('beforeend',SC(128)))}
+ emp(a)}
+const meHTML=()=>`<div class="meh"><div class="mea">${(ME.name||'?')[0].toUpperCase()}</div><div style="flex:1;min-width:0"><b>${ME.name}</b><span>${ME.phone}<br>${LOC.area}${ME.kyc?' · Verified':''}</span></div><button class="chip" style="background:#111;color:#fff" onclick="go('edit')">Edit</button></div>
+<div class="stt"><div><b>${RENTALS.length}</b><span>Rentals</span></div><div><b>${F.length}</b><span>Saved</span></div><div><b>5.0</b><span>Rating</span></div></div>
+<div class="strip" style="margin-top:14px"><b>Rent safe,<br>return smart.</b>${SC(120)}</div>
+<div style="padding-top:6px">${rowsOf([['msg','Messages',"go('inbox')"],['receipt','My rentals',"go('rentals')"],['heart','Saved items',"go('saved')"],['wallet','Payments',"go('pay')"],['shield','KYC and safety',"go('kyc')",ME.kyc?'Verified':'Verify to get the badge'],['gift','Refer and earn',"go('refer')",'Get ₹50 per friend'],['bell','Notifications',"go('notif')"],['help','Help',"go('help')"],['lock','Safety guidelines',"go('safety')"],['gear','Settings',"go('set')"]])}</div>
+<div class="pad" style="margin-top:8px"><button class="btn o" onclick="logout()">Log out</button></div>`;
+const _d3=draw;draw=function(){if(T=='me'){drawNav();$('app').innerHTML=meHTML();post();sv();return}_d3();post();sv()};
+const _l3=ls;ls=function(){_l3();emp($('ls'))};
+const _p3=drawPg;drawPg=function(){_p3();const g=document.querySelector('#pg-root .pg');if(!g)return;const s=STACK[STACK.length-1][0],pt=g.querySelector('.pt');
+ if(CAP[s]&&pt&&!g.querySelector('.strip'))pt.insertAdjacentHTML('afterend',`<div class="strip"><b>${CAP[s]}</b>${SC(120)}</div>`);
+ g.querySelectorAll('.big2').forEach(e=>{e.outerHTML=`<div class="sbig"><div class="sbd">${e.innerHTML}</div>${SC(230)}</div>`});emp(g)};
+/* pages */
+const DOC=(t,x)=>pgh(t)+`<div class="pad">${x.map(s=>`<h3 class="dh">${s[0]}</h3><p class="dp">${s[1]}</p>`).join('')}<p class="dp" style="margin:22px 0 0">Last updated December 2026.</p></div>`;
+PAGES.terms=()=>DOC('Terms of service',[['About rental.','rental. is a marketplace that connects people who want to rent things with people who have them. We are not the owner, renter, seller or agent of any item.'],['Your account','You must be 18 or older and give accurate details. You sign in with Google and are responsible for everything done on your account.'],['Listings and rentals','Owners must describe items honestly and have the right to rent them out. Renters must use items with care and return them on time, in the same condition.'],['Deposits and payments','Rent and refundable deposits are agreed between the owner and the renter. A deposit is returned when the item comes back safely.'],['Not allowed','Illegal, stolen, unsafe or fake items, weapons, and anything that breaks the law. We may remove listings or accounts that break these rules.']]);
+PAGES.privacy=()=>DOC('Privacy policy',[['What we collect','Guest, email from Google, mobile number and area. We also store your listings, requests and messages.'],['How we use it','To build your profile, show items near you, keep rentals safe and send updates you have asked for.'],['Who can see it','Your mobile number is shared only after an owner accepts your request. We do not sell your data.'],['Your choices','Edit your details in Profile, switch off notifications and location in Settings, or delete your account any time.']]);
+PAGES.disclaimer=()=>DOC('Liability disclaimer',[['We only connect people','rental. does not own, inspect, insure or guarantee any item, room or vehicle listed on it.'],['No liability','rental. is not responsible for loss, theft, damage, injury or any dispute between users. Every rental is a deal between the owner and the renter, at their own risk.'],['Check before you rent','Inspect items at pickup, take photos, confirm what is included and agree the terms in chat. A Verified badge means an ID check, not a guarantee.'],['If something goes wrong','Report it from Help. We will try to assist, but settling losses and damage is between the two users.']]);
+PAGES.safety=()=>DOC('Safety guidelines',[['Meet in public places','Choose a busy, well-lit spot for pickup and return, ideally in daytime.'],['Inspect together','Check the item with the owner, take photos and note any damage before you leave.'],['Keep chats in the app','It gives both sides a record if something needs to be sorted out later.'],['Guard your details','Never share OTPs, card PINs or bank passwords with anyone, even if they say they are from rental.']]);
+PAGES.inbox=()=>pgh('Messages')+`<div style="padding-top:6px">${L.filter(x=>!x.mine).slice(0,4).map(l=>{const m=CH[l.id];return `<button class="mi" onclick="go('chat',${l.id})"><div class="av" style="font-weight:800">${l.o[0]}</div><div>${l.o}<small>${m?m[m.length-1][1]:'About: '+l.t}</small></div>${ic('chev',18)}</button>`}).join('')}</div>`;
+const KY={id:0,selfie:0};window.kv=k=>{KY[k]=1;if(KY.id&&KY.selfie)ME.kyc=1;toast(ME.kyc?'You are verified':'Done');drawPg();draw()};
+PAGES.kyc=()=>pgh('KYC and safety')+`<div class="pad"><div class="q" style="margin:6px 0 8px"><b>${ME.kyc?'You are verified':'Verify your identity'}</b><p style="margin-bottom:0">Needed to rent items above ${inr(5000)} and to get the Verified badge.</p></div>${[['Phone number',1,''],['Aadhaar or ID',KY.id,'id'],['Selfie check',KY.selfie,'selfie']].map(s=>`<div class="row" style="align-items:center"><div>${s[0]}</div>${s[1]?`<span style="color:var(--g)">Done</span>`:`<button class="chip on" onclick="kv('${s[2]}')">Verify</button>`}</div>`).join('')}</div>`;
+PAGES.edit=()=>pgh('Edit profile')+`<div class="pad"><label class="lab">Name</label><input class="in" id="en" value="${ME.name}"><label class="lab">Mobile</label><input class="in" id="ep" value="${ME.phone}" inputmode="tel"><label class="lab">Email (Google)</label><input class="in" value="${ME.email||''}" disabled><label class="lab">Area</label><button class="in" onclick="go('loc')" style="display:flex;justify-content:space-between">${LOC.area}${ic('chev',18)}</button></div><div class="bar"><button class="btn" onclick="ME.name=$('en').value||ME.name;ME.phone=$('ep').value||ME.phone;back();draw();toast('Saved')">Save</button></div>`;
+PAGES.del=()=>pgh('Delete account')+`<div class="pad"><div class="q" style="margin:6px 0 12px"><b>This cannot be undone</b><p style="margin-bottom:0">Your profile, listings and saved items will be removed. Close any active rentals first.</p></div></div><div class="bar"><button class="btn o" onclick="back()">Keep account</button><button class="btn k" onclick="logout(1)">Delete</button></div>`;
+const ps=PAGES.set;PAGES.set=()=>ps().replace("toast('Privacy policy')","go('privacy')").replace("toast('Terms')","go('terms')").replace("toast('Contact support to delete')","go('del')").replace('<p class="empty">rental. v1.0</p>',rowsOf([['shield','Liability disclaimer',"go('disclaimer')"],['lock','Safety guidelines',"go('safety')"]])+'<p class="ver">rental. v1.0 · Made for India</p>');
+const pi=PAGES.item;PAGES.item=id=>{const l=L.find(x=>x.id==id);let h=pi(id);if(l&&l.mine)h=h.replace(/<div class="bar">[\s\S]*$/,`<div class="bar"><button class="btn o" onclick="L=L.filter(x=>x.id!=${l.id});STACK=[];drawPg();draw();toast('Listing deleted')">Delete</button><button class="btn" onclick="toast('Listing paused')">Pause</button></div>`);return h};
+window.logout=d=>{STACK=[];drawPg();if(d)L=L.filter(x=>!x.mine);Object.assign(ME,{name:'Guest',phone:'+91 98xxxxxx00',email:'',kyc:0});Object.assign(OB,{on:0,s:0,name:'',phone:'',area:'',pin:'',t1:0,t2:0});try{localStorage.removeItem('rental8')}catch(e){}T='rent';draw();obDraw();toast(d?'Account deleted':'Logged out')};
+/* onboarding */
+const obTop=n=>`<div class="obt"><button class="bk" onclick="OB.s--;obDraw()">${ic('back',20)}</button><div class="pb">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
+const bar=t=>`<div class="bar"><button class="btn" onclick="obN()">${t}</button></div>`;
+window.obDraw=function(){const o=$('ob');if(!OB.on){o.style.display='none';return}o.style.display='block';const s=OB.s;let h='';
+ if(s==0)h=`<div class="obh"><div class="obl">rental.</div><div class="skw">${SKY}<div class="dv">${SC(200)}</div></div></div><div class="obs"><h1>Rent anything.<br>Nearby.</h1><p>Rooms, bikes, cameras and more, from verified people around you.</p><button class="gb" onclick="obG()">${GG}Continue with Google</button><p class="fine">By continuing you agree to our <u onclick="go('terms')">Terms</u> and <u onclick="go('privacy')">Privacy Policy</u>.</p></div>`;
+ else if(s==1)h=obTop(1)+`<div class="obp"><div class="obi"><div><h1>Tell us about you</h1><p>This builds your rental. profile.</p></div>${SC(104)}</div><div class="gm">${ic('check',16)}Signed in with Google · ${OB.email}</div><label class="lab">Full name</label><input class="in" value="${OB.name}" oninput="OB.name=this.value" placeholder="As on your ID" autocomplete="name"><label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" value="${OB.phone}" inputmode="numeric" maxlength="10" placeholder="10-digit number" oninput="this.value=this.value.replace(/\\D/g,'');OB.phone=this.value"></div><label class="lab">I am here to</label><div class="opt t3">${[['Rent','Borrow things'],['Lend','Earn from idle stuff'],['Both','Do it all']].map(x=>`<button class="${OB.intent==x[0]?'on':''}" onclick="OB.intent='${x[0]}';obDraw()">${x[0]}<small>${x[1]}</small></button>`).join('')}</div></div>`+bar('Continue');
+ else if(s==2)h=obTop(2)+`<div class="obp"><div class="obi"><div><h1>Where are you?</h1><p>We show rentals within your radius. Change it anytime.</p></div>${SC(104)}</div><button class="btn o" style="margin-top:14px" onclick="obLoc()">${ic('locate',18)}Use my current location</button><label class="lab">Or pick your area</label><div class="chips" style="padding:0;flex-wrap:wrap">${AREAS.map(x=>`<button class="chip ${OB.area==x?'on':''}" onclick="OB.area='${x}';obDraw()">${x}</button>`).join('')}</div>${OB.area=='Current location'?`<div class="gm">${ic('check',16)}Using your current location</div>`:''}<label class="lab">Pincode (optional)</label><input class="in" value="${OB.pin}" inputmode="numeric" maxlength="6" placeholder="110092" oninput="this.value=this.value.replace(/\\D/g,'');OB.pin=this.value"><label class="lab">Show items within</label><div class="chips" style="padding:0;flex-wrap:wrap">${[1,3,5,10,25].map(k=>`<button class="chip ${LOC.km==k?'on':''}" onclick="LOC.km=${k};obDraw()">${k} km</button>`).join('')}</div></div>`+bar('Continue');
+ else h=obTop(3)+`<div class="obp"><div class="obi"><div><h1>One last thing</h1><p>Please read and accept before you start.</p></div>${SC(104)}</div><ul class="rl">${['rental. only connects people. We do not own, inspect or insure any item.','We are not responsible for loss, theft, damage or disputes between users.','Inspect items at pickup, keep chats in the app and meet in public places.'].map(t=>`<li>${ic('shield',18)}<span>${t}</span></li>`).join('')}</ul><button class="ck ${OB.t1?'on':''}" onclick="OB.t1=!OB.t1;obDraw()"><span class="bx">${OB.t1?ic('check',16):''}</span><span>I understand that rental. is not liable for the loss or damage of any item. <u onclick="event.stopPropagation();go('disclaimer')">Read more</u></span></button><button class="ck ${OB.t2?'on':''}" onclick="OB.t2=!OB.t2;obDraw()"><span class="bx">${OB.t2?ic('check',16):''}</span><span>I agree to the <u onclick="event.stopPropagation();go('terms')">Terms of service</u> and <u onclick="event.stopPropagation();go('privacy')">Privacy policy</u>.</span></button></div>`+bar('I agree and continue');
+ o.innerHTML=h};
+window.obG=()=>{const b=document.querySelector('.gb');b.textContent='Signing in…';/* TODO: replace with real Google Sign-In (Google Identity Services / Firebase Auth) */setTimeout(()=>{OB.email='you@gmail.com';OB.s=1;obDraw()},900)};
+window.obLoc=()=>{if(!navigator.geolocation)return toast('Location not available');toast('Finding you…');navigator.geolocation.getCurrentPosition(()=>{OB.area='Current location';obDraw()},()=>toast('Allow location or pick an area'),{timeout:8000})};
+window.obN=()=>{const s=OB.s;if(s==1){if(OB.name.trim().length<2)return toast('Enter your full name');if(!/^[6-9]\d{9}$/.test(OB.phone))return toast('Enter a valid 10-digit mobile number')}
+ if(s==2&&!OB.area)return toast('Pick your area');if(s==3){if(!OB.t1||!OB.t2)return toast('Please accept both to continue');return obF()}
+ OB.s++;obDraw();$('ob').scrollTop=0};
+function obF(){ME.name=OB.name.trim();ME.phone='+91 '+OB.phone;ME.email=OB.email;ME.intent=OB.intent;LOC.area=OB.area;OB.on=0;T=OB.intent=='Lend'?'lend':'rent';obDraw();STACK=[['done',['Welcome, '+ME.name.split(' ')[0],"Your profile is ready. Start renting, or list something you don't use."]]];drawPg();draw()}
+obDraw();draw();
+})();
+</script>
+<style>
+/* ===== v7: nav, polish, extra pages ===== */
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+.nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:0;border-radius:32px;padding:8px 10px;box-shadow:0 10px 34px rgba(0,0,0,.2)}
+.nav .ic{width:24px;height:24px}
+.nav button.on .p{background:var(--y);box-shadow:0 5px 14px rgba(255,196,0,.55)}
+.nav button.on .ic{fill:rgba(0,0,0,.16)}
+html.dk .nav{background:#1a1a1d}
+.sb{box-shadow:0 10px 28px rgba(255,196,0,.25);border-color:#ffe27a}
+.av{background:linear-gradient(135deg,#FFE27A,var(--y));color:#111}
+.cd,.gc{box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.rdf{position:relative;height:96px;margin-top:28px;overflow:hidden;color:#d5d8df}
+.rdf .sk{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.rdf .cru{bottom:-3px}
+html.dk .rdf{color:#2a2a2e}
+#off{position:fixed;inset:0;z-index:98;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center}
+#off.show{display:flex}#off h2{font-size:26px;font-weight:800;letter-spacing:-.05em}#off p{color:var(--m);font-weight:600}#off .btn{max-width:220px}
+.ph1{width:76px;height:76px;object-fit:cover;border-radius:16px}
+.addp{width:76px;height:76px;border-radius:16px;border:1.5px dashed var(--m);display:grid;place-items:center;cursor:pointer;color:var(--m)}
+</style>
+<script>
+(function(){
+const SC=(w=120)=>`<svg class="sc" width="${w}" height="${Math.round(w*.5417)}" viewBox="0 0 240 130"><use href="#scoot"/></svg>`;
+const SKY='<svg class="sk" viewBox="0 0 400 90"><use href="#sky"/></svg>';
+const CP={edit:'Keep it fresh',newreq:'Tell us what you need',newitem:'Idle things earn money',have:'Be the hero nearby',book:'Almost yours',contact:'We reply fast',about:'Made in India',offers:'Save on every rental',track:'Follow your rental',rate:'Tell us how it went',report:'Help keep rental. safe'};
+const dh=(t,x)=>`<h3 class="dh">${t}</h3><p class="dp">${x}</p>`;
+
+/* new pages */
+PAGES.about=()=>pgh('About rental.')+`<div class="pad">${dh('Our idea','Most things sit unused while someone nearby needs them. rental. connects both sides, so you can rent rooms, bikes, cameras and more from people around you.')}${dh('How we keep it safe','Verified owners, refundable deposits and in-app chat. We only connect people, so always inspect items at pickup.')}</div><div class="trust" style="margin-top:16px"><div><b>12,400+</b><span>Items</span></div><div><b>3,200+</b><span>Owners</span></div><div><b>4.8</b><span>Rating</span></div></div><p class="ver">rental. v1.0 · Made for India</p>`;
+PAGES.contact=()=>pgh('Contact support')+`<div style="padding-top:6px">${rowsOf([['msg','Chat with us',"toast('Support chat opens here')",'Replies in under 1 hour'],['phone','Call us',"toast('Add your support number')",'10 AM to 7 PM'],['receipt','Write to us',"toast('Add your support email')",'We read every mail'],['shield','Report a problem',"go('report')",'Item, owner or safety']])}</div>`;
+window.RP='';
+PAGES.report=()=>pgh('Report a problem')+`<div class="pad"><label class="lab">What went wrong?</label><div class="chips" id="rp" style="padding:0;flex-wrap:wrap">${['Item not as described','Owner not responding','Asked for extra money','Unsafe behaviour','Fake listing','Other'].map(x=>`<button class="chip" onclick="RP=this.textContent;document.querySelectorAll('#rp .chip').forEach(c=>c.classList.toggle('on',c==this))">${x}</button>`).join('')}</div><label class="lab">Details</label><textarea class="in" rows="4" placeholder="Tell us what happened"></textarea></div><div class="bar"><button class="btn" onclick="if(!RP)return toast('Pick a reason');RP='';STACK=[['done',['Report sent','Our team will look into it and get back to you.']]];drawPg()">Submit report</button></div>`;
+PAGES.offers=()=>pgh('Offers')+`<div class="pad">${[['FIRSTRENT','Zero service fee on your first rental'],['RENTAL50','₹50 for you and your friend after their first rental']].map(o=>`<div class="q" style="margin:8px 0"><b>${o[1]}</b><p style="margin-bottom:8px">Use this code at checkout. T&amp;C apply.</p><button class="chip on" style="border:1.5px dashed var(--k)" onclick="navigator.clipboard&&navigator.clipboard.writeText('${o[0]}');toast('${o[0]} copied')">${o[0]}</button></div>`).join('')}</div>`;
+PAGES.track=i=>{const r=RENTALS[i],st=['Requested','Accepted','Picked up','Active','Returned'],ds=['You sent the request','Owner confirmed the handover','Item inspected and collected','Enjoy it, return on time','Deposit refunded after the check'],cur=r.s=='Requested'?0:r.s=='Active'?3:4;
+return pgh('Rental status')+`<div class="pad"><div class="q" style="margin:6px 0 10px"><b>${r.t}</b><p style="margin-bottom:0">${r.d} · ${inr(r.p)}</p></div>${st.map((s,k)=>`<div class="stp"><div class="n" style="${k<=cur?'':'background:var(--bg2);color:var(--m)'}">${k<=cur?'✓':k+1}</div><div><b style="${k<=cur?'':'color:var(--m)'}">${s}</b><p>${ds[k]}</p></div></div>`).join('')}<div class="two" style="margin-top:16px"><button class="btn o" onclick="go('contact')">Need help?</button>${r.s=='Returned'?`<button class="btn" onclick="go('rate',${i})">Rate</button>`:`<button class="btn" onclick="const l=L.find(x=>x.t==RENTALS[${i}].t);l?go('chat',l.id):toast('Chat not available')">Message owner</button>`}</div></div>`};
+PAGES.rate=i=>pgh('Rate your rental')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${RENTALS[i].t}</b><p style="margin-bottom:0">How was it?</p></div><div id="stars" style="display:flex;gap:8px;justify-content:center;padding:22px 0">${[1,2,3,4,5].map(n=>`<button style="color:var(--y)" onclick="document.querySelectorAll('#stars button').forEach((b,j)=>b.style.opacity=j<${n}?1:.25)"><svg class="ic" width="40" height="40" style="fill:currentColor"><use href="#star"/></svg></button>`).join('')}</div><label class="lab">Your review</label><textarea class="in" rows="4" placeholder="Condition, owner, pickup experience"></textarea></div><div class="bar"><button class="btn" onclick="STACK=[['done',['Thanks for rating','Your review helps others rent with confidence.']]];drawPg()">Submit review</button></div>`;
+window.RTB=window.RTB||'All';
+PAGES.rentals=()=>{const f=RENTALS.map((r,i)=>[r,i]).filter(a=>RTB=='All'||a[0].s==RTB);return pgh('My rentals')+`<div class="chips" style="padding-top:6px">${['All','Active','Requested','Returned'].map(x=>`<button class="chip ${RTB==x?'on':''}" onclick="RTB='${x}';drawPg()">${x}</button>`).join('')}</div>`+(f.length?f.map(a=>{const r=a[0],i=a[1];return `<div class="q" onclick="go('track',${i})"><b>${r.t}</b><p>${r.d} · ${inr(r.p)}</p><span class="bd" ${r.s=='Active'?'style="background:#d9f5e3;color:#111"':''}>${r.s}</span>${r.s=='Active'?`<div class="two" style="margin-top:12px"><button class="btn o" onclick="event.stopPropagation();rx(${i},0)">Extend 1 day</button><button class="btn" onclick="event.stopPropagation();rx(${i},1)">Return</button></div>`:''}${r.s=='Returned'?`<button class="btn o" style="margin-top:12px" onclick="event.stopPropagation();go('rate',${i})">Rate</button>`:''}</div>`}).join(''):'<div class="empty">Nothing here yet.</div>')};
+
+/* photos on "List an item" */
+window.PH=[];
+const pni=PAGES.newitem;
+PAGES.newitem=()=>pni().replace('<label class="lab">Item name</label>',`<label class="lab">Photos (up to 4)</label><div class="chips" style="padding:0;flex-wrap:wrap;gap:10px" id="phs">${PH.map(s=>`<img class="ph1" src="${s}">`).join('')}<label class="addp" id="adp">${ic('plus',24)}<input type="file" accept="image/*" multiple hidden onchange="addPh(this)"></label></div><label class="lab">Item name</label>`);
+window.addPh=inp=>{[...inp.files].slice(0,4-PH.length).forEach(f=>{const r=new FileReader();r.onload=()=>{PH.push(r.result);$('adp').insertAdjacentHTML('beforebegin',`<img class="ph1" src="${r.result}">`);if(PH.length>=4)$('adp').style.display='none'};r.readAsDataURL(f)})};
+const _c=card;card=l=>{const h=_c(l);return l.img?h.replace(/<div class="th">.*?<em>/,`<div class="th" style="padding:0;overflow:hidden"><img src="${l.img}" style="width:100%;height:100%;object-fit:cover"><em>`):h};
+
+/* hooks on existing pages */
+const pit=PAGES.item;PAGES.item=id=>pit(id).replace('<div class="bar">',`<div class="pad" style="margin-top:14px"><button class="btn o" onclick="go('report')">Report this listing</button></div><div class="bar">`);
+const phl=PAGES.help;PAGES.help=()=>phl()+`<div class="pad" style="margin-top:14px"><button class="btn" onclick="go('contact')">Contact support</button></div>`;
+const ps2=PAGES.set;PAGES.set=()=>ps2().replace('<p class="ver"',rowsOf([['tag','Offers and coupons',"go('offers')"],['help','Contact support',"go('contact')"],['box','About rental.',"go('about')"]])+'<p class="ver"');
+const _d4=draw;draw=function(){_d4();if(T=='me'){const b=$('app').querySelector('.pad .btn.o');if(b)b.parentElement.insertAdjacentHTML('beforebegin',rowsOf([['tag','Offers and coupons',"go('offers')"],['help','Contact support',"go('contact')"],['box','About rental.',"go('about')"]]))}};
+
+/* rental strip + footer on every page */
+const _p4=drawPg;drawPg=function(){_p4();const g=document.querySelector('#pg-root .pg');if(!g)return;const s=STACK[STACK.length-1],k=s[0],pt=g.querySelector('.pt');
+ if(k=='done'&&s[1][0]=='Item listed'&&PH.length){const m=L.find(x=>x.mine);if(m)m.img=PH[0];PH=[]}
+ if(CP[k]&&pt&&!g.querySelector('.strip'))pt.insertAdjacentHTML('afterend',`<div class="strip"><b>${CP[k]}</b>${SC(120)}</div>`);
+ if(!['chat','done','loc'].includes(k)&&!g.querySelector('.rdf'))g.insertAdjacentHTML('beforeend',`<div class="rdf">${SKY}<div class="cru">${SC(84)}</div></div>`)};
+
+/* offline page */
+const off=document.createElement('div');off.id='off';off.innerHTML=`${SC(150)}<h2>No internet</h2><p>Check your connection and try again.</p><button class="btn" onclick="location.reload()">Retry</button>`;document.body.appendChild(off);
+const u=()=>off.classList.toggle('show',!navigator.onLine);addEventListener('online',u);addEventListener('offline',u);u();
+draw();
+})();
+</script>
+<style>
+.ck.on .bx:after{content:"✓";font-weight:800}
+</style>
+<script>
+(function(){
+const SC=(w=120)=>`<svg class="sc" width="${w}" height="${Math.round(w*.5417)}" viewBox="0 0 240 130"><use href="#scoot"/></svg>`;
+const DY={day:1,week:7,month:30},val=l=>l.val||l.dep*4;
+window.AK=0;window.IV=0;window.BP=49;
+
+/* 1. legal acknowledgement + deposit hold on booking */
+const pb=PAGES.book;
+PAGES.book=id=>{const l=L.find(x=>x.id==id);window.BK=window.BK&&BK.id==id?BK:{id,n:1};
+ const d=new Date(Date.now()+BK.n*(DY[l.per]||1)*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+ return pb(id).replace('<div class="bar">',`<div class="pad"><div class="q" style="margin:14px 0 0"><b>Security deposit</b><p style="margin-bottom:0">${inr(l.dep)} is held on your UPI and released after you return the item safely.</p></div><button class="ck ${AK?'on':''}" onclick="AK=!AK;this.classList.toggle('on',AK)"><span class="bx"></span><span>I, <u>${ME.name}</u>, am renting <u>${l.t}</u> till <u>${d}</u>. If it is damaged or stolen, I am legally bound to pay its current market value of <u>${inr(val(l))}</u>.</span></button></div><div class="bar">`).replace('onclick="RENTALS.unshift','onclick="if(!ME.kyc){toast(\'Verify your ID to rent\');return go(\'kyc\')}if(!AK)return toast(\'Tick the acknowledgement first\');AK=0;RENTALS.unshift')};
+
+/* owner enters market value */
+const pni=PAGES.newitem;
+PAGES.newitem=()=>pni().replace('<label class="lab">Description</label>','<label class="lab">Market value of the item (₹)</label><input class="in" inputmode="numeric" placeholder="Used in the renter\'s acknowledgement" oninput="IV=+this.value"><label class="lab">Description</label>');
+
+/* 2. photo evidence at handover and return */
+const tr=PAGES.track;
+PAGES.track=i=>{const r=RENTALS[i];r.ev=r.ev||{p:[],r:[]};
+ const blk=(k,t)=>`<label class="lab">${t}</label><div class="chips" style="padding:0;flex-wrap:wrap;gap:10px">${r.ev[k].map(s=>`<img class="ph1" src="${s}">`).join('')}<label class="addp">${ic('plus',24)}<input type="file" accept="image/*" capture="environment" hidden onchange="evp(${i},'${k}',this)"></label></div>`;
+ return tr(i).replace('<div class="two" style="margin-top:16px">',`<div class="q" style="margin:14px 0 0"><b>Photo evidence</b><p style="margin-bottom:0">Click the item's condition at handover and at return. It protects both sides.</p></div>${blk('p','At handover')}${blk('r','At return')}<div class="two" style="margin-top:16px">`)};
+window.evp=(i,k,inp)=>{[...inp.files].forEach(f=>{const rd=new FileReader();rd.onload=()=>{RENTALS[i].ev[k].push(rd.result);drawPg()};rd.readAsDataURL(f)})};
+
+/* 3. rent-to-own and super boost */
+const p3=PAGES.item;
+PAGES.item=id=>{const l=L.find(x=>x.id==id),h=p3(id),k=`<div class="pad" style="margin-top:14px"><button class="btn o" onclick="go('report')">`;
+ return h.replace(k,l.mine?`<div class="pad" style="margin-top:14px"><button class="btn k" onclick="go('boost',${id})">${l.boost?'Boosted for 3 days':'Super boost: top of search'}</button><div style="height:10px"></div><button class="btn o" onclick="go('report')">`:`<div class="pad" style="margin-top:14px"><button class="btn k" style="margin-bottom:10px" onclick="go('buy',${id})">Like it? Offer to buy</button><button class="btn o" onclick="go('report')">`)};
+PAGES.buy=id=>{const l=L.find(x=>x.id==id);return pgh('Offer to buy')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${l.t}</b><p style="margin-bottom:0">${l.o} · ${l.a}. The owner can accept, counter or decline your offer.</p></div><label class="lab">Your offer (₹)</label><input class="in" id="bo" inputmode="numeric" placeholder="${val(l)}"><label class="lab">Message</label><textarea class="in" rows="3" placeholder="Anything the owner should know"></textarea></div><div class="bar"><button class="btn" onclick="if(!$('bo').value)return toast('Enter your offer');STACK=[['done',['Offer sent','The owner will reply in chat.']]];drawPg()">Send offer</button></div>`};
+PAGES.boost=id=>{const l=L.find(x=>x.id==id);return pgh('Super boost')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${l.t}</b><p style="margin-bottom:0">Show your listing at the top of search for 3 days.</p></div><div class="opt" style="margin-top:14px">${[49,99].map(p=>`<button class="${BP==p?'on':''}" onclick="BP=${p};drawPg()">${inr(p)}<small>3 days in Top Search</small></button>`).join('')}</div></div><div class="bar"><button class="btn" onclick="L.find(x=>x.id==${id}).boost=1;STACK=[['done',['Listing boosted','It will sit at the top for 3 days. Payment is simulated here.']]];drawPg()">Pay ${inr(BP)}</button></div>`};
+const _c=card;card=l=>_c(l).replace(`<em>${l.c}</em>`,`<em>${l.boost?'Boosted':l.c}</em>`);
+const _i=items;items=function(){const a=_i();return [...a.filter(x=>x.boost),...a.filter(x=>!x.boost)]};
+
+/* listing hook: market value */
+const _p5=drawPg;drawPg=function(){const s=STACK[STACK.length-1];if(s&&s[0]=='done'&&s[1][0]=='Item listed'&&IV){const m=L.find(x=>x.mine);if(m)m.val=IV;IV=0}_p5()};
+
+/* 4. demand alerts on notifications */
+const pn=PAGES.notif;
+PAGES.notif=()=>pn().replace('<div class="empty">No new alerts.</div>','')+`<div class="sec"><h2>Nearby demand</h2></div>`+R.filter(r=>!r.mine).slice(0,3).map(r=>`<div class="q"><b>Do you have: ${r.t}?</b><p>${r.w} · ${r.a} · ${r.b}. Lend it today and earn.</p><button class="btn" onclick="go('have',${r.id})">I have this</button></div>`).join('');
+
+/* 5. earn banner on home, first-10-free on lend */
+const _d5=draw;
+draw=function(){_d5();const a=$('app');
+ if(T=='rent'){const p=a.querySelector('.promo');if(p)p.insertAdjacentHTML('afterend',`<div class="strip" style="margin-top:12px;height:auto;min-height:92px;padding:14px 12px 14px 18px" onclick="tab('lend')"><b style="max-width:64%">Your idle DSLR, drill and tent can earn ₹15,000 a month</b>${SC(110)}</div>`)}
+ if(T=='lend'){const s=a.querySelector('.stt'),n=L.filter(x=>x.mine).length;if(s)s.insertAdjacentHTML('afterend',`<div class="q" style="margin:14px 18px 0"><b>First 10 listings: 0% commission</b><p>${Math.min(n,10)} of 10 used. Keep all the rent. After that a 5% platform fee applies.</p><div style="height:8px;border-radius:4px;background:var(--l)"><div style="width:${Math.min(100,n*10)}%;height:100%;border-radius:4px;background:var(--y)"></div></div></div>`)}};
+draw();
+})();
+</script>
+<style>
+.cru{animation:cru 11s linear infinite}.cru .sc{animation:hop .9s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.sdrv .sc,.empty .sc,#off .sc,.strip .sc,.promo .sc,.hero .sc{animation:flt 3s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tk{position:absolute;left:0;right:0;bottom:6px;overflow:hidden;white-space:nowrap;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);opacity:.7}
+.tk span{display:inline-block;padding-left:100%;animation:tk 16s linear infinite}@keyframes tk{to{transform:translateX(-100%)}}
+.cc button{font-weight:700}
+@media(prefers-reduced-motion:reduce){.cru .sc,.tk span,.strip .sc,.promo .sc,.hero .sc,.empty .sc{animation:none!important}}
+</style>
+<script>
+(function(){
+const _p=drawPg;drawPg=function(){_p();document.querySelectorAll('.rdf').forEach(r=>{if(!r.querySelector('.tk'))r.insertAdjacentHTML('beforeend','<div class="tk"><span>Rent it · Lend it · Earn from it · Return it · Repeat · </span></div>')})};
+/* passive income calculator */
+const CI=[['DSLR camera',4000],['Drill machine',1500],['Tent',2000],['PS5',3500],['Projector',2500],['Bike',6000],['Speaker',1200],['Ladder',800]];window.CS=window.CS||[0,1,2];
+PAGES.calc=()=>{const t=CS.reduce((a,i)=>a+CI[i][1],0);return pgh('Earning calculator')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>What is lying idle at home?</b><p style="margin-bottom:0">Tap everything you own. Estimates assume about 10 rental days a month.</p></div><div class="opt" style="margin-top:14px">${CI.map((c,i)=>`<button class="${CS.includes(i)?'on':''}" onclick="CS=CS.includes(${i})?CS.filter(x=>x!=${i}):[...CS,${i}];drawPg()">${c[0]}<small>${inr(c[1])} / month</small></button>`).join('')}</div><div class="q" style="margin:16px 0 0;text-align:center"><small>You could earn</small><b style="font-size:34px;display:block">${inr(t)}<small> / month</small></b><p style="margin-bottom:0">First 10 listings are commission-free.</p></div></div><div class="bar"><button class="btn" onclick="tab('lend')">List my items</button></div>`};
+const _d=draw;draw=function(){_d();const e=document.querySelector('#app .strip[onclick]');if(e)e.setAttribute('onclick',"go('calc')")};
+/* kyc: digilocker note */
+const pk=PAGES.kyc;PAGES.kyc=()=>pk().replace('<div class="bar">','<div class="pad"><div class="q" style="margin:14px 0 0"><b>Verified through DigiLocker</b><p style="margin-bottom:0">No one can rent an item without a verified ID. This protects every owner.</p></div></div><div class="bar">');
+/* demand push, simulated */
+setTimeout(()=>{try{if(!OB.on)toast('Nearby request: PS5 for 2 days. Earn ₹2,000. Tap the bell')}catch(e){}},9000);
+draw();
+})();
+</script>
+<style>
+.cru{display:none!important}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cl{position:absolute;left:0;height:14px;border-radius:14px;background:var(--bg);opacity:.95;animation:drift linear infinite}
+.cl:before{content:"";position:absolute;left:22%;top:-8px;width:44%;height:16px;border-radius:50%;background:inherit}
+.c1{top:10px;width:56px;animation-duration:40s}.c2{top:34px;width:40px;animation-duration:54s;animation-delay:-22s}.c3{top:20px;width:34px;animation-duration:46s;animation-delay:-9s}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(560px)}}
+.bd{position:absolute;left:0;top:12px;color:var(--m);animation:fly 24s linear infinite}
+@keyframes fly{from{transform:translate(-60px,8px)}50%{transform:translate(240px,-6px)}to{transform:translate(560px,6px)}}
+.pn{position:absolute;left:62%;bottom:10px;animation:bob 1.7s ease-in-out infinite}.pn svg{display:block}
+.pn b{position:absolute;left:50%;bottom:-5px;width:28px;height:9px;margin-left:-14px;border:2px solid #FFC400;border-radius:50%;animation:rp 1.7s ease-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes rp{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.lk{display:block;width:100%;text-align:center;font-weight:800;font-size:14px;padding:12px;color:var(--m)}
+@media(prefers-reduced-motion:reduce){.cl,.bd,.pn,.pn b{animation:none!important}}
+</style>
+<script>
+(function(){
+const FX='<div class="fx"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><svg class="bd" width="40" height="16" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q4-6 8 0q4-6 8 0M22 12q3-5 6 0q3-5 6 0"/></svg><div class="pn"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFC400" stroke="#111" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="#111"/></svg><b></b></div></div>';
+const fx=()=>document.querySelectorAll('.rdf,.band .skw').forEach(r=>{if(!r.querySelector('.fx'))r.insertAdjacentHTML('beforeend',FX)});
+const _p=drawPg;drawPg=function(){_p();fx()};const _d=draw;draw=function(){_d();fx();
+ if(T=='me'){const b=document.querySelector('#app .pad .btn.o');if(b&&!document.querySelector('.alls'))b.parentElement.insertAdjacentHTML('beforebegin','<div class="alls">'+rowsOf([['grid','All screens',"go('screens')"],['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"]])+'</div>')}};
+/* helpers */
+const D=(t,a,x='')=>pgh(t)+`<div class="pad">${a.map(r=>`<div class="dh">${r[0]}</div><div class="dp">${r[1]}</div>`).join('')}${x}</div>`;
+const Q=(b,p)=>`<div class="q" style="margin:6px 0 12px"><b>${b}</b><p style="margin-bottom:0">${p}</p></div>`;
+const RW=a=>a.map(x=>`<div class="row"><div>${x[0]}${x[1]?`<br><small style="color:var(--m);font-weight:600">${x[1]}</small>`:''}</div><span>${x[2]||''}</span></div>`).join('');
+const BR=(t,f)=>`<div class="bar"><button class="btn" onclick="${f}">${t}</button></div>`;
+const DN=(a,b)=>`STACK=[['done',['${a}','${b}']]];drawPg()`;
+const CH=(a,k)=>`<div class="chips" style="padding:0;flex-wrap:wrap">${a.map((x,i)=>`<button class="chip ${i==0?'on':''}" onclick="this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${x}</button>`).join('')}</div>`;
+const FD=(l,ph)=>`<label class="lab">${l}</label><input class="in" placeholder="${ph}">`;
+/* login with mobile */
+PAGES.otp=()=>pgh('Mobile login')+`<div class="pad">${Q('Enter your mobile number','We send a 4-digit OTP. In this demo any code works.')}<label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" id="mo" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div><div id="otw" style="display:none"><label class="lab">OTP</label><input class="in" id="ot" inputmode="numeric" maxlength="4" placeholder="----" style="letter-spacing:.5em;text-align:center"></div></div><div class="bar"><button class="btn" id="otb" onclick="otpGo()">Send OTP</button></div>`;
+window.otpGo=()=>{const m=$('mo'),w=$('otw');if(w.style.display=='none'){if(!/^[6-9]\d{9}$/.test(m.value))return toast('Enter a valid 10-digit number');w.style.display='block';$('otb').textContent='Verify and continue';return}if($('ot').value.length<4)return toast('Enter the 4-digit OTP');OB.phone=m.value;OB.email='mobile OTP';OB.s=1;STACK=[];drawPg();obDraw()};
+const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',`<button class="btn o" style="margin-top:10px" onclick="go('otp')">Continue with mobile number</button><button class="lk" onclick="OB.on=0;obDraw();draw()">Skip and just browse</button><button class="lk" style="padding-top:0" onclick="go('screens')">See all app screens</button>`)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
+obDraw();
+/* more pages */
+PAGES.howit=()=>D('How it works',[['Renting','1. Search or post a request. 2. Verify your ID and book. 3. Pay the rent, the deposit is held on UPI. 4. Click photos at handover. 5. Return and get your deposit back.'],['Lending','1. List your item with photos and market value. 2. Accept a booking. 3. Hand over and click photos. 4. Get paid after the return.'],['Requests','Cannot find something? Post a request. People nearby get an alert and offer it to you.']]);
+PAGES.faq=()=>D('FAQ',[['Is my deposit safe?','Yes. It is only held on your UPI and released when the owner confirms the return.'],['What if an item is damaged?','The photo evidence from handover and return is used to settle it. You can also raise a dispute.'],['Do I need to verify my ID?','Yes, to rent. Owners only hand over items to verified people.'],['What does rental. charge?','Renters pay no fee. Owners pay 5 to 10% per successful rental, and nothing on the first 10 listings.'],['How do I cancel?','Open My rentals, pick the booking and tap Cancel. See the cancellation policy for refunds.']]);
+PAGES.cancel=()=>D('Cancellation policy',[['More than 24 hours before','Full refund of rent. The deposit hold is released at once.'],['Within 24 hours','50% of the rent is refunded.'],['After handover','No refund. Return the item to release your deposit.'],['Owner cancels','You get a full refund and the owner may lose their Verified badge.']]);
+PAGES.agreement=()=>D('Rental agreement',[['Parties','The renter and the owner named in the booking.'],['Item and period','As shown on your booking, with handover and return photos attached.'],['Liability','The renter is legally bound to pay the current market value if the item is damaged or stolen.'],['Deposit','Held on the renter\'s UPI and released after a safe return.'],['Platform role','rental. only connects people and does not insure any item.']],'<div style="height:12px"></div><button class="btn o" onclick="toast(\'Agreement saved as PDF (demo)\')">Download PDF</button>');
+PAGES.earnings=()=>pgh('Earnings and payouts')+`<div class="pad"><div class="q" style="margin:6px 0 12px;text-align:center"><small>Available balance</small><b style="font-size:34px;display:block">${inr(4850)}</b></div><button class="btn" onclick="toast('Withdrawal started (demo)')">Withdraw to bank</button><div class="dh">Recent payouts</div>${RW([['Tent, 2 days','12 Nov',inr(1710)],['DSLR camera, 3 days','04 Nov',inr(3420)],['Platform fee','5% on each rental','-'],['Withdrawn to bank','28 Oct',inr(2000)]])}<div style="height:10px"></div>${rowsOf([['wallet','Bank account for payouts',"go('bank')"],['box','My listings',"go('mylist')"]])}</div>`;
+PAGES.bank=()=>pgh('Bank account')+`<div class="pad">${Q('Where should we send your money?','Payouts reach this account within 1 working day.')}${FD('Account holder name','As on your bank account')}${FD('Account number','Enter account number')}${FD('IFSC code','e.g. HDFC0001234')}</div>`+BR('Save account',"toast('Account saved (demo)');STACK.pop();drawPg()");
+PAGES.upi=()=>pgh('UPI and payment methods')+`<div class="pad">${Q('Deposits are held on UPI','Link the UPI id used for deposit holds and rent.')}${rowsOf([['wallet','you@okhdfc','toast(\'Default UPI\')','Default']])}${FD('Add another UPI id','name@bank')}</div>`+BR('Add UPI',"toast('UPI added (demo)')");
+PAGES.txns=()=>pgh('Payment history')+`<div class="pad">${RW([['Yamaha acoustic guitar','Rent paid',inr(900)],['Security deposit','Held, released on return',inr(3000)],['Projector','Rent paid',inr(1200)],['Super boost','3 days',inr(49)]])}<div style="height:10px"></div>${rowsOf([['tag','View invoice',"go('invoice')"]])}</div>`;
+PAGES.invoice=()=>pgh('Invoice')+`<div class="pad"><div class="q" style="margin:6px 0 12px"><b>rental. invoice #R-1042</b><p style="margin-bottom:0">Yamaha acoustic guitar · 3 days</p></div>${RW([['Rent',,inr(900)],['Security deposit (held)',,inr(3000)],['Renter service fee',,inr(0)],['Total paid now',,inr(900)]])}<button class="btn o" style="margin-top:14px" onclick="toast('Invoice downloaded (demo)')">Download invoice</button></div>`;
+PAGES.mylist=()=>{const m=L.filter(x=>x.mine);return pgh('My listings')+`<div class="pad">${m.length?rowsOf(m.map(l=>['box',l.t,`go('item',${l.id})`,inr(l.p)+' / '+l.per])):Q('Nothing listed yet','List an idle item and start earning.')}</div>`+BR('Add an item',"STACK=[];drawPg();tab('lend')")};
+PAGES.orders=()=>pgh('Booking requests')+`<div class="pad">${[['Rohit S.','DSLR camera · 2 days'],['Neha K.','Tent · weekend']].map(r=>`<div class="q" style="margin:6px 0 12px"><b>${r[0]}</b><p>${r[1]}. ID verified.</p><div class="two"><button class="btn o" onclick="toast('Declined')">Decline</button><button class="btn" onclick="${DN('Booking accepted','Chat with the renter to plan the handover.')}">Accept</button></div></div>`).join('')}</div>`;
+PAGES.dispute=()=>pgh('Raise a dispute')+`<div class="pad">${Q('Something went wrong?','Our team reviews photo evidence from handover and return.')}<label class="lab">Issue</label>${CH(['Damaged item','Not returned','Item not as listed','Payment issue'])}<label class="lab">What happened?</label><textarea class="in" rows="4" placeholder="Describe the issue"></textarea><label class="lab">Photos</label><label class="addp">${ic('plus',24)}<input type="file" accept="image/*" hidden></label></div>`+BR('Submit dispute',DN('Dispute raised','We will reply within 24 hours.'));
+PAGES.ticket=()=>pgh('Support tickets')+`<div class="pad">${rowsOf([['help','Deposit not released','toast(\'Open\')','Open · 1 day ago'],['help','Change my phone number','toast(\'Resolved\')','Resolved']])}</div>`+BR('New ticket',"go('contact')");
+PAGES.reviews=()=>pgh('Reviews')+`<div class="pad">${RW([['Aman · 5 stars','Smooth handover, item as described.'],['Priya · 5 stars','Very helpful owner.'],['Karan · 4 stars','Good, a bit late on return.']])}</div>`;
+PAGES.lang=()=>pgh('Language')+`<div class="pad">${['English','हिन्दी','मराठी','தமிழ்','বাংলা','ગુજરાતી'].map((x,i)=>`<button class="mi" onclick="toast('Language: ${x} (demo)')"><div>${x}</div>${i?'':ic('check',18)}</button>`).join('')}</div>`;
+PAGES.blocked=()=>pgh('Blocked users')+`<div class="pad">${Q('No one blocked','People you block cannot message you or see your listings.')}</div>`;
+PAGES.filters=()=>pgh('Filters')+`<div class="pad"><label class="lab">Category</label>${CH(CATS.map(c=>c[0]))}<label class="lab">Price</label>${CH(['Any','Under ₹500','₹500 to ₹2,000','Above ₹2,000'])}<label class="lab">Distance</label>${CH(['1 km','3 km','5 km','10 km'])}<label class="lab">Owner</label>${CH(['Anyone','Verified only'])}</div>`+BR('Show results',"STACK=[];drawPg();tab('rent')");
+PAGES.search=()=>pgh('Search')+`<div class="pad"><input class="in" id="sq" placeholder="Search cameras, bikes, rooms" style="margin-top:6px"><div class="dh">Trending nearby</div><div class="chips" style="padding:0;flex-wrap:wrap">${['DSLR','PS5','Projector','Tent','Drill','Bike'].map(x=>`<button class="chip" onclick="Q='${x}';STACK=[];drawPg();tab('rent')">${x}</button>`).join('')}</div></div>`+BR('Search',"Q=$('sq').value;STACK=[];drawPg();tab('rent')");
+/* screen index */
+PAGES.screens=()=>{const S=(t,a)=>`<div class="dh">${t}</div>`+rowsOf(a.map(x=>['chev'==x[0]?'grid':'grid',x[0],x[1]]));return pgh('All screens')+`<div class="pad">${Q('Every screen in the app','Tap any to open it. Some actions are demo only.')}`+
+S('Start',[['Login with mobile',"go('otp')"],['Terms',"go('terms')"],['Privacy',"go('privacy')"],['Liability disclaimer',"go('disclaimer')"]])+
+S('Renting',[['Search',"go('search')"],['Filters',"go('filters')"],['Item details',"go('item',1)"],['Book an item',"go('book',1)"],['Offer to buy',"go('buy',1)"],['My rentals',"go('rentals')"],['Track a rental',"go('track',0)"],['Rental agreement',"go('agreement')"],['Cancellation policy',"go('cancel')"],['Raise a dispute',"go('dispute')"]])+
+S('Lending',[['Add an item',"go('newitem')"],['Earning calculator',"go('calc')"],['My listings',"go('mylist')"],['Booking requests',"go('orders')"],['Super boost',"go('boost',1)"],['Earnings and payouts',"go('earnings')"],['Bank account',"go('bank')"]])+
+S('Requests',[['Post a request',"go('newreq')"],['I have this item',"go('have',1)"],['Messages',"go('inbox')"]])+
+S('Account',[['Edit profile',"go('edit')"],['KYC and safety',"go('kyc')"],['Saved items',"go('saved')"],['Payments',"go('pay')"],['UPI methods',"go('upi')"],['Payment history',"go('txns')"],['Invoice',"go('invoice')"],['Reviews',"go('reviews')"],['Refer and earn',"go('refer')"],['Offers',"go('offers')"],['Notifications',"go('notif')"],['Language',"go('lang')"],['Blocked users',"go('blocked')"],['Settings',"go('set')"]])+
+S('Help',[['Help',"go('help')"],['How it works',"go('howit')"],['FAQ',"go('faq')"],['Contact support',"go('contact')"],['Support tickets',"go('ticket')"],['Safety guidelines',"go('safety')"],['Report',"go('report')"],['About rental.',"go('about')"],['Delete account',"go('del')"]])+`</div>`};
+const _s=PAGES.set;PAGES.set=()=>_s().replace('<p class="ver"','<div class="sec"><h2>More</h2></div>'+rowsOf([['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"],['msg','Booking requests',"go('orders')"],['tag','Payment history',"go('txns')"],['shield','Rental agreement',"go('agreement')"],['help','FAQ and how it works',"go('howit')"],['gear','Language',"go('lang')"],['grid','All screens',"go('screens')"]])+'<p class="ver"');
+draw();
+})();
+</script>
+<style>
+/* ===== v11: assets, layout fixes, report ===== */
+.fx,.tk,.cru{display:none!important}
+.sc{max-width:100%}
+.hero{min-height:156px}.hero h3,.hero p{max-width:55%}.hero .sc{width:124px;height:auto;right:10px;bottom:8px;z-index:1}
+.promo{gap:8px}.promo>div{flex:1;min-width:0}.promo p{max-width:none}.promo .sc{position:static;width:118px;height:auto;margin:0;flex:none}
+.strip{align-items:center;gap:6px}.strip:after{display:none}.strip b{flex:1;min-width:0;max-width:none!important}.strip .sc{width:112px;height:auto;margin:0;flex:none}
+.obi .sc{width:92px;height:auto;flex:none}.empty .sc{width:128px;height:auto}
+.sbig .sc{width:100%;height:auto}.sbd{top:-6px;right:0}
+.th .sc{width:88%;height:auto}.gt .sc{width:80%;height:auto}.pg .th[style*="190px"] .sc{width:62%}
+.pg>.pad:has(.mg){padding-bottom:150px!important}
+.rdf{height:104px}.scn{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6px;z-index:1}.scn .sc{width:17%;height:auto}
+.band .skw{height:96px}.band .skw .sk{position:absolute;left:0;bottom:0}
+.ftb{text-align:center;padding:14px 0 4px}.ftb b,.bw{font-weight:800;letter-spacing:-.06em;display:inline-flex;align-items:baseline}.ftb b{font-size:24px}.ftb span{display:block;font-size:12.5px;color:var(--m);font-weight:700;margin-top:2px}
+.ftb i,.bw i{width:.2em;height:.2em;border-radius:50%;background:var(--y);margin-left:.05em;display:inline-block}
+.bw{font-size:21px;margin:14px 18px -6px}
+.rep{margin:14px 18px 0;width:calc(100% - 36px);border-radius:24px;background:var(--y);color:#111;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 22px rgba(255,196,0,.35)}
+.rep>div{flex:1;min-width:0}.rep small{font-size:12px;font-weight:700;opacity:.7;display:block}.rep b{font-size:26px;font-weight:800;letter-spacing:-.05em;display:block;margin:2px 0}.rep em{font-style:normal;font-size:12px;font-weight:800;background:#111;color:var(--y);border-radius:8px;padding:2px 8px}
+.ch{margin:12px 18px 0;border:1px solid var(--l);border-radius:24px;padding:12px 8px 6px}.ch svg{display:block;width:100%;height:auto}.ch text{fill:var(--m);font:700 10px 'Plus Jakarta Sans',sans-serif;text-anchor:middle}.ch text.v{fill:var(--k)}
+.bgt{height:8px;border-radius:4px;background:var(--l);margin-top:6px;overflow:hidden}.bgt i{display:block;height:100%;background:var(--y);border-radius:4px}
+.ins4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px;margin-top:12px}.ins4 div{background:var(--yl);border-radius:18px;padding:12px 4px;text-align:center;font-size:11px;font-weight:700;color:var(--m)}.ins4 b{display:block;font-size:17px;color:var(--k);letter-spacing:-.04em}
+</style><script>(function(){const S='<ellipse cx="120" cy="124" rx="82" ry="4" fill="#000" opacity=".12" stroke="none"/>';
+const A={
+camera:'<rect x="58" y="46" width="124" height="68" rx="12" fill="#FFC400"/><path d="M90 46l8-14h44l8 14z" fill="#ffd84d"/><circle cx="120" cy="80" r="25" fill="#1b1b1d"/><circle cx="120" cy="80" r="14" fill="#7cc4ff"/><circle cx="115" cy="75" r="3.5" fill="#fff" stroke="none"/><rect x="68" y="55" width="18" height="9" rx="3" fill="#fff"/><circle cx="163" cy="58" r="4" fill="#fff"/>',
+guitar:'<path d="M120 46c-14 0-21 8-21 19 0 6 3 9 3 12-9 4-14 11-14 20 0 14 14 24 32 24s32-10 32-24c0-9-5-16-14-20 0-3 3-6 3-12 0-11-7-19-21-19z" fill="#ffa94d"/><rect x="113" y="8" width="14" height="40" fill="#c98a4b"/><rect x="109" y="2" width="22" height="14" rx="4" fill="#1b1b1d"/><circle cx="120" cy="82" r="8" fill="#1b1b1d"/><rect x="106" y="102" width="28" height="6" rx="3" fill="#1b1b1d"/><path d="M60 40v34M60 74a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM184 28v30M184 58a6 6 0 1 1-12 0 6 6 0 0 1 12 0z" fill="#FFC400"/>',
+drill:'<path d="M50 44h80c9 0 15 6 15 15v10c0 9-6 15-15 15H98l-6 28H68l6-28H50c-6 0-10-4-10-10V54c0-6 4-10 10-10z" fill="#FFC400"/><rect x="145" y="52" width="26" height="24" rx="5" fill="#9aa0aa"/><path d="M171 64h40" stroke-width="5"/><rect x="62" y="108" width="40" height="12" rx="4" fill="#1b1b1d"/><rect x="104" y="60" width="20" height="10" rx="4" fill="#fff"/><path d="M58 54v12" stroke="#fff"/>',
+sofa:'<rect x="52" y="28" width="136" height="48" rx="16" fill="#FFC400"/><rect x="38" y="62" width="164" height="38" rx="12" fill="#ffd84d"/><rect x="28" y="50" width="30" height="54" rx="13" fill="#FFC400"/><rect x="182" y="50" width="30" height="54" rx="13" fill="#FFC400"/><path d="M120 62v38M48 104v14M192 104v14"/><rect x="74" y="40" width="26" height="22" rx="6" fill="#ff9fc8" transform="rotate(-8 87 51)"/>',
+ac:'<rect x="36" y="26" width="168" height="54" rx="14" fill="#fff"/><path d="M50 62h140M50 70h140"/><circle cx="178" cy="44" r="5" fill="#FFC400"/><rect x="54" y="38" width="46" height="8" rx="3" fill="#e5e7ec" stroke-width="2.5"/><g stroke="#7cc4ff"><path d="M72 92q-8 8 0 16M104 92q-8 8 0 16M136 92q-8 8 0 16M168 92q-8 8 0 16"/></g>',
+phone:'<rect x="88" y="8" width="64" height="112" rx="14" fill="#1b1b1d"/><rect x="95" y="20" width="50" height="88" rx="6" fill="#FFC400"/><rect x="108" y="12" width="24" height="4" rx="2" fill="#fff" stroke="none"/><rect x="101" y="30" width="16" height="16" rx="5" fill="#fff"/><rect x="123" y="30" width="16" height="16" rx="5" fill="#7cc4ff"/><rect x="101" y="52" width="16" height="16" rx="5" fill="#ff9fc8"/><rect x="123" y="52" width="16" height="16" rx="5" fill="#fff"/><path d="M60 40q-14 14 0 28M180 40q14 14 0 28"/>',
+room:'<path d="M48 62L120 12l72 50z" fill="#FFC400"/><rect x="62" y="60" width="116" height="58" fill="#fff"/><rect x="108" y="84" width="24" height="34" rx="4" fill="#ff9a5c"/><rect x="72" y="72" width="24" height="20" rx="3" fill="#7cc4ff"/><rect x="144" y="72" width="24" height="20" rx="3" fill="#7cc4ff"/><rect x="150" y="22" width="14" height="22" fill="#e5e7ec"/>',
+bike:'<circle cx="62" cy="96" r="22" fill="#1b1b1d"/><circle cx="178" cy="96" r="22" fill="#1b1b1d"/><circle cx="62" cy="96" r="8" fill="#fff"/><circle cx="178" cy="96" r="8" fill="#fff"/><path d="M84 58q24-16 54-4l10 14H88z" fill="#FFC400"/><rect x="66" y="50" width="42" height="10" rx="5" fill="#1b1b1d"/><rect x="98" y="74" width="40" height="22" rx="6" fill="#9aa0aa"/><path d="M150 56l10-20h18M178 96l-26-42M62 96l30-22"/><path d="M96 98H80" stroke-width="5"/>',
+search:'<circle cx="104" cy="58" r="36" fill="#fff"/><circle cx="104" cy="58" r="26" fill="#FFF4CC" stroke-width="2.5"/><path d="M131 85l36 32" stroke-width="13"/><path d="M96 50a9 9 0 1 1 13 8c-4 2-5 4-5 9M104 76h.01" stroke-width="5"/><path d="M180 28l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFC400" stroke-width="2.5"/>',
+wallet:'<rect x="46" y="36" width="148" height="80" rx="14" fill="#FFC400"/><path d="M46 56h148" /><rect x="150" y="68" width="44" height="26" rx="10" fill="#fff"/><circle cx="166" cy="81" r="4" fill="#1b1b1d"/><circle cx="190" cy="28" r="15" fill="#ffd84d"/><text x="190" y="34" font-size="17" font-weight="800" text-anchor="middle" fill="#111" stroke="none">₹</text>',
+tag:'<path d="M54 22h58l60 60-38 38-60-60z" fill="#FFC400"/><circle cx="76" cy="44" r="6" fill="#fff"/><text x="118" y="76" font-size="34" font-weight="800" fill="#111" stroke="none" text-anchor="middle" transform="rotate(45 118 66)">%</text><path d="M76 44C60 20 36 24 30 40" fill="none"/>',
+coins:'<rect x="40" y="76" width="64" height="38" rx="6" fill="#FFC400"/><ellipse cx="72" cy="76" rx="32" ry="9" fill="#ffd84d"/><path d="M40 92h64M40 104h64"/><rect x="116" y="58" width="56" height="56" rx="6" fill="#FFC400"/><ellipse cx="144" cy="58" rx="28" ry="8" fill="#ffd84d"/><path d="M116 76h56M116 94h56"/><circle cx="196" cy="40" r="18" fill="#fff"/><text x="196" y="47" font-size="20" font-weight="800" text-anchor="middle" fill="#111" stroke="none">₹</text><path d="M60 52V22M50 32l10-10 10 10" stroke="#13a24f" stroke-width="5"/>',
+shield:'<path d="M120 10l50 18v34c0 30-22 48-50 58-28-10-50-28-50-58V28z" fill="#FFC400"/><path d="M96 64l17 17 31-34" stroke-width="8" fill="none"/>',
+id:'<rect x="46" y="26" width="148" height="90" rx="12" fill="#fff"/><rect x="46" y="26" width="148" height="20" rx="12" fill="#FFC400"/><circle cx="84" cy="72" r="14" fill="#ffd84d"/><path d="M62 108c2-14 10-20 22-20s20 6 22 20"/><path d="M118 66h56M118 80h56M118 94h36"/><circle cx="184" cy="110" r="16" fill="#6ddc9b"/><path d="M176 110l6 6 10-12" stroke-width="3.5" fill="none"/>',
+chat:'<path d="M40 20h112a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H80l-20 16V76h-8a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z" fill="#FFC400"/><path d="M92 68h104a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12h-8v14l-16-14H92a12 12 0 0 1-12-12V80a12 12 0 0 1 12-12z" fill="#fff"/><path d="M62 42h72M62 56h44M104 90h80"/>',
+box:'<path d="M52 50l26-24h112l-26 24z" fill="#f1cf9a"/><path d="M164 50l26-24v66l-26 24z" fill="#d9a766"/><rect x="52" y="50" width="112" height="66" fill="#e9b872"/><rect x="92" y="50" width="22" height="66" fill="#FFC400"/><path d="M108 26l-26 24"/><rect x="124" y="82" width="30" height="20" rx="3" fill="#fff"/>',
+gift:'<rect x="58" y="58" width="124" height="60" rx="8" fill="#ff9fc8"/><rect x="52" y="42" width="136" height="20" rx="6" fill="#ff7eb3"/><rect x="112" y="42" width="16" height="76" fill="#FFC400"/><path d="M120 42c-24-4-30-30-12-30 14 0 12 20 12 30zM120 42c24-4 30-30 12-30-14 0-12 20-12 30z" fill="#FFC400"/>',
+heart:'<path d="M120 114C66 86 52 64 52 46a27 27 0 0 1 68-7 27 27 0 0 1 68 7c0 18-14 40-68 68z" fill="#ff6b81"/><path d="M78 40q4-10 16-10" stroke="#fff" fill="none"/><path d="M200 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFC400" stroke-width="2.5"/>',
+party:'<path d="M46 116l28-62 46 34z" fill="#FFC400"/><path d="M62 82l30 22M54 100l22 8"/><g stroke="none"><circle cx="124" cy="36" r="5" fill="#ff6b81"/><circle cx="160" cy="62" r="5" fill="#7cc4ff"/><rect x="150" y="22" width="9" height="9" rx="2" fill="#13a24f"/><rect x="104" y="64" width="9" height="9" rx="2" fill="#ff9fc8"/><circle cx="188" cy="34" r="5" fill="#FFC400"/><rect x="186" y="84" width="9" height="9" rx="2" fill="#ff9a5c"/></g><path d="M90 40q14-18 28 0t28 0" fill="none"/>',
+wifi:'<path d="M62 68a82 82 0 0 1 116 0M82 86a54 54 0 0 1 76 0M102 104a26 26 0 0 1 36 0" fill="none" stroke-width="7"/><circle cx="120" cy="116" r="6" fill="#FFC400"/><path d="M62 20l116 100" stroke="#e5383b" stroke-width="6"/>',
+gear:'<circle cx="120" cy="66" r="44" fill="none" stroke-width="20" stroke-dasharray="14.4 14.4"/><circle cx="120" cy="66" r="44" fill="none" stroke="#FFC400" stroke-width="13" stroke-dasharray="14.4 14.4" stroke-linecap="butt"/><circle cx="120" cy="66" r="34" fill="#FFC400"/><circle cx="120" cy="66" r="12" fill="#fff"/>',
+key:'<circle cx="76" cy="66" r="30" fill="#FFC400"/><circle cx="76" cy="66" r="10" fill="#fff"/><rect x="104" y="60" width="92" height="12" rx="4" fill="#FFC400"/><rect x="162" y="72" width="11" height="18" fill="#FFC400"/><rect x="180" y="72" width="11" height="12" fill="#FFC400"/>',
+plane:'<path d="M200 22L40 66l76 18z" fill="#fff"/><path d="M200 22L150 112 116 84z" fill="#ffd84d"/><path d="M116 84l-4 30 22-20"/><path d="M30 92h30M20 106h26" stroke="#FFC400" stroke-width="5"/>',
+star:'<path d="M120 12l12.9 36.2 38.5 1.1-30.5 23.5 10.8 36.9L120 88l-31.7 21.7 10.8-36.9-30.5-23.5 38.5-1.1z" fill="#FFC400"/>',
+bell:'<path d="M70 92V64a50 50 0 0 1 100 0v28l12 14H58z" fill="#FFC400"/><ellipse cx="120" cy="114" rx="13" ry="8" fill="#1b1b1d"/><path d="M120 14v-6" stroke-width="5"/>'
+};
+const ITEM={1:'room',2:'phone',3:'guitar',4:'bike',5:'drill',6:'ac',7:'sofa',8:'camera'},CATA={Rooms:'room',Electronics:'phone',Vehicles:'bike',Music:'guitar',Furniture:'sofa',Appliances:'ac',Tools:'drill'};
+const PK={kyc:'id',pay:'wallet',help:'chat',set:'gear',notif:'bell',rentals:'box',saved:'heart',inbox:'chat',terms:'shield',privacy:'shield',disclaimer:'shield',safety:'shield',del:'box',refer:'gift',edit:'id',newreq:'search',newitem:'camera',have:'box',book:'key',contact:'chat',about:'room',offers:'tag',track:'bike',rate:'star',report:'shield',insights:'coins',calc:'coins',earnings:'coins'};
+document.querySelector('svg defs').insertAdjacentHTML('beforeend',Object.entries(A).map(([k,v])=>`<symbol id="a-${k}" viewBox="0 0 240 130">${S}<g stroke="var(--sl)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${v}</g></symbol>`).join(''));
+const sv=k=>`<svg class="sc" data-a="1" viewBox="0 0 240 130" width="120" height="65"><use href="#a-${k}"/></svg>`;
+const top=()=>STACK.length?STACK[STACK.length-1]:[''];
+function pick(s){const c=k=>s.closest(k);
+ if(c('.sdrv,.obh'))return'bike';
+ if(c('.obi'))return['','id','search','shield'][OB.s]||'id';
+ if(c('#off'))return'wifi';
+ if(c('.promo'))return'tag';
+ if(c('.hero'))return PK[top()[0]]||'search';
+ if(c('.sbig')){const t=(c('.pg')||document).querySelector('.kmb')?.textContent||'';return/boost/i.test(t)?'coins':/listed/i.test(t)?'box':/Welcome/.test(t)?'key':/sent|posted/i.test(t)?'plane':'party'}
+ if(c('.strip')){const st=c('.strip');if(st.hasAttribute('onclick'))return'coins';return c('.pg')?(PK[top()[0]]||'box'):'shield'}
+ if(c('.empty')){const t=c('.empty').textContent;return/Nothing within|No requests|posted any/.test(t)?'search':/queries/.test(t)?'chat':/heart/.test(t)?'heart':/alerts/.test(t)?'bell':'box'}
+ return'box'}
+function lid(el){const w=el.closest('.cd,.gc');if(w){const m=/'item',(\d+)/.exec(w.getAttribute('onclick')||'');return m&&+m[1]}const t=top();return t[0]=='item'?t[1]:null}
+const scene=['bike','camera','guitar','sofa','drill','phone'].map(sv).join('');
+function fix(){
+ document.querySelectorAll('svg.sc:not([data-a])').forEach(s=>{const u=s.querySelector('use');if(u)u.setAttribute('href','#a-'+pick(s));s.dataset.a=1;s.setAttribute('viewBox','0 0 240 130')});
+ document.querySelectorAll('.th>svg.ic:not([data-a]),.gt>svg.ic:not([data-a])').forEach(s=>{const id=lid(s),l=L.find(x=>x.id==id),k=l?(ITEM[l.id]||CATA[l.c]):'box';s.outerHTML=sv(k||'box')});
+ document.querySelectorAll('.rdf:not([data-s]),.band .skw:not([data-s])').forEach(e=>{e.dataset.s=1;e.insertAdjacentHTML('beforeend',`<div class="scn">${scene}</div>`);if(e.classList.contains('rdf'))e.insertAdjacentHTML('afterend','<div class="ftb"><b>rental<i></i></b><span>Borrow more. Own less.</span></div>')})}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+/* ===== earnings report ===== */
+const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[6200,9800,8400,12600,15100,18400],IT=[['Canon DSLR 200D','camera',7200],['Royal Enfield Classic',  'bike',6000],['Camping tent','box',2400],['Bosch drill kit','drill',1700],['PS5 console','phone',1100]];
+window.INI=5;const k=n=>n>=1000?'₹'+(n/1000).toFixed(1).replace('.0','')+'k':'₹'+n;
+PAGES.insights=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*100):0,r=Math.max(1,Math.round(t/1670)),sc=t/18400,mx=Math.max(...MV);
+ const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');
+ const rows=IT.map(a=>{const v=Math.round(a[2]*sc/10)*10,p=Math.round(a[2]/184);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>${a[0]}</div><b>${inr(v)}</b></div><div class="bgt"><i style="width:${p}%"></i></div><span style="font-size:11.5px">${p}% of this month</span></div>`}).join('');
+ const sp=RENTALS.reduce((a,x)=>a+x.p,0);
+ return pgh('Earnings report')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF (demo)')">${ic('receipt',16)}Download</button></div>
+ <div class="chips" style="padding-top:8px">${[5,4,3].map(j=>`<button class="chip ${INI==j?'on':''}" onclick="INI=${j};drawPg()">${MO[j]} 2026</button>`).join('')}</div>
+ <div class="ins4"><div><b>${r}</b>Rentals</div><div><b>${inr(Math.round(t/r))}</b>Avg per rental</div><div><b>${Math.min(88,Math.round(t/260))}%</b>Days booked</div></div>
+ <div class="ch"><svg viewBox="0 0 300 134">${bars}</svg></div>
+ <div class="sec"><h2>By item</h2></div><div class="pad">${rows}</div>
+ <div class="sec"><h2>Payout</h2></div><div class="pad"><div class="row"><span>Gross rent</span>${inr(t)}</div><div class="row"><span>Platform fee (first 10 free)</span>${inr(0)}</div><div class="row" style="font-size:17px"><span style="color:var(--k)">Net payout</span>${inr(t)}</div><div class="row"><span>You spent as renter</span>${inr(sp)}</div></div>
+ <div class="q" style="margin:14px 18px 0"><b>Insight</b><p style="margin-bottom:0">Your camera earns ${Math.round(IT[0][2]/184)}% of the income. List 2 more idle items to cross ${inr(25000)} a month.</p></div>`};
+const sp=`<svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 34L14 26L26 29L38 16L50 18L62 4"/></svg>`;
+const _d=draw;draw=function(){_d();const a=$('app');
+ if(T=='rent'&&!a.querySelector('.bw')){const h=a.querySelector('.hi');if(h)h.insertAdjacentHTML('beforebegin','<div class="bw">rental<i></i></div>')}
+ if(T=='lend'){const s=a.querySelector('.stt');if(s&&!a.querySelector('.rep')){s.querySelector('div:nth-child(3) b').textContent=inr(MV[5]);s.insertAdjacentHTML('afterend',`<button class="rep" onclick="go('insights')"><div><small>Earnings report · Dec</small><b>${inr(MV[5])}</b><em>▲ 22% vs Nov</em></div>${sp}${ic('chev',20)}</button>`)}}
+ if(T=='me'){const al=a.querySelector('.alls');if(al&&!al.querySelector('[data-r]'))al.insertAdjacentHTML('afterbegin','<div data-r="1">'+rowsOf([['wallet','Earnings report',"go('insights')",inr(MV[5])+' this month']])+'</div>')}
+ fix()};
+const _p=drawPg;drawPg=function(){_p();fix()};
+draw();fix();
+})();</script>
+<style>
+/* ===== v12: no bobbing, P2P money model, ads, pass, verify ===== */
+.sdrv .sc,.empty .sc,#off .sc,.strip .sc,.promo .sc,.hero .sc,.cru .sc{animation:none!important}
+.sdrv{animation-duration:1.5s!important;animation-delay:.1s!important}
+:root{--m:#6a6e76}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.th em,.gt em{font-size:11px}.hb{width:40px;height:40px}
+a.btn{text-decoration:none;color:#111}a.btn.o{color:var(--k)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+#ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#ov .sh{width:100%;max-width:520px;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));animation:sl2 .3s var(--sp)}
+@keyframes sl2{from{transform:translateY(40px);opacity:0}}
+.ad{height:150px;border-radius:20px;background:var(--bg2);border:1.5px dashed var(--l);display:grid;place-items:center;color:var(--m);font-weight:700;font-size:13px;position:relative}
+.ad i{position:absolute;top:8px;left:10px;font-style:normal;font-size:11px;background:var(--k);color:var(--bg);border-radius:6px;padding:1px 6px}
+.num{font-size:28px;font-weight:800;letter-spacing:-.03em;text-align:center;margin:10px 0 16px}
+</style>
+<script>
+(function(){
+ME.vf=ME.vf||0;window.PASS=0;const REV={},VS={id:0,se:0};
+const $$=(r,s)=>[...r.querySelectorAll(s)];
+const ov=h=>{let o=$('ov');if(!o){o=document.createElement('div');o.id='ov';o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o)}o.innerHTML='<div class="sh">'+h+'</div>'};
+window.cls=()=>{const o=$('ov');o&&o.remove()};
+window.sy=()=>L.forEach(l=>{if(l.mine){l.v=ME.vf?1:0;l.boost=PASS?1:0}});
+L.find(x=>x.id==4).boost=1;
+const ph=id=>'+91 98'+String(10000000+id*3741951).slice(-8);
+
+/* 1. contact number behind an ad */
+window.showNum=id=>{const l=L.find(x=>x.id==id);if(REV[id])return shown(l);let n=5;
+ ov(`<div class="ad"><i>Ad</i>Your ad shows here</div><p class="dp" style="margin:12px 0">Watch this short ad to see ${l.o}'s number. Ads keep rental. free.</p><button class="btn" id="adb" disabled>Show number in 5s</button>`);
+ /* TODO: replace the placeholder with a real ad (AdMob interstitial) */
+ const t=setInterval(()=>{const b=$('adb');if(!b)return clearInterval(t);n--;if(n>0)b.textContent='Show number in '+n+'s';else{clearInterval(t);b.disabled=false;b.textContent='Show number';b.onclick=()=>{REV[id]=1;shown(l)}}},1000)};
+function shown(l){const p=ph(l.id);ov(`<div class="dh" style="margin:0;text-align:center">${l.o}</div><div class="num">${p}</div><div class="two"><a class="btn" href="tel:${p.replace(/\s/g,'')}">Call</a><a class="btn o" href="https://wa.me/${p.replace(/\D/g,'')}">WhatsApp</a></div><button class="lk" onclick="cls()">Close</button>`)}
+const pit=PAGES.item;PAGES.item=id=>{const l=L.find(x=>x.id==id);let h=pit(id);if(l&&!l.mine)h=h.replace('<div class="two" style="margin-top:14px"><button class="btn o" onclick="go(\'chat\'',`<button class="btn k" style="margin-top:14px" onclick="showNum(${id})">${ic('phone',18)}Get contact number</button><div class="two" style="margin-top:10px"><button class="btn o" onclick="go('chat'`);return h};
+
+/* 2. one acknowledgement for renter and owner */
+const HI="मैं यह समझता/समझती हूँ कि 'rental.' सिर्फ एक कनेक्टिंग प्लैटफॉर्म है। सामान की क्वालिटी, चोरी, टूट-फूट, या पैसों के लेन-देन (रेंट और सिक्योरिटी डिपॉजिट) की पूरी जिम्मेदारी मेरी और दूसरे पक्ष की है। किसी भी विवाद, नुकसान या धोखाधड़ी के लिए प्लैटफॉर्म या उसके मालिक कानूनी रूप से जिम्मेदार नहीं होंगे। मैंने सिक्योरिटी डिपॉजिट का लेन-देन अपनी समझदारी से किया है।";
+const EN="I understand that rental. only connects people. Item quality, theft, damage and all payments (rent and security deposit) are the responsibility of me and the other party. rental. and its owners are not legally liable for any dispute, loss or fraud. I settle the deposit at my own judgement.";
+window.ackGate=f=>{let on=0;ov(`<h3 class="dh" style="margin:0 0 8px">Before you continue</h3><div style="max-height:34vh;overflow:auto"><p class="dp" style="color:var(--k)">${HI}</p><p class="dp" style="font-size:12.5px;margin-top:8px">${EN}</p></div><button class="ck" id="akb" style="margin-top:12px"><span class="bx"></span><span>I understand and agree</span></button><button class="btn" id="akg" disabled style="margin-top:12px">Continue</button>`);
+ $('akb').onclick=()=>{on=!on;$('akb').classList.toggle('on',on);$('akg').disabled=!on};$('akg').onclick=()=>{cls();f()}};
+const pbk=PAGES.book;PAGES.book=id=>pbk(id)
+ .replace(/<div class="pad"><div class="q" style="margin:14px 0 0"><b>Security deposit<\/b>[\s\S]*?<\/button><\/div>(?=<div class="bar">)/,'<div class="pad"><div class="q" style="margin:14px 0 0"><b>Pay the owner directly</b><p style="margin-bottom:0">Rent and deposit are settled between you and the owner at pickup. rental. never holds your money.</p></div></div>')
+ .replace(/if\(!ME\.kyc\)\{[^}]*\}if\(!AK\)return toast\('[^']*'\);AK=0;/,'ackGate(function(){').replace('drawPg()">Send request','drawPg()})">Send request')
+ .replace('<div class="row"><span>Service fee</span>₹0</div>','').replace('>Total</span>','>Total to pay owner</span>');
+PAGES.cancel=()=>pgh('Cancellation')+`<div class="pad"><div class="dh">Cancel early</div><div class="dp">Tell the owner in chat as soon as your plan changes.</div><div class="dh">Refunds</div><div class="dp">Any refund of rent or deposit is agreed between you and the owner. rental. does not handle money.</div><div class="dh">Problems</div><div class="dp">Use Report if the other person stops responding or behaves unsafely.</div></div>`;
+window.rx=(i,m)=>{const r=RENTALS[i];if(m){r.s='Returned';r.d='Just now';toast('Marked as returned')}else{r.d='Extended by 1 day';toast('Extended by 1 day')}drawPg()};
+
+/* 3. money-making: pay sheet, top pass, verified tick */
+window.pay=(t,a,f,m)=>{ov(`<h3 class="dh" style="margin:0">${t}</h3><div class="num">${inr(a)}</div><button class="btn" id="pyb">Pay ${inr(a)}</button><button class="lk" onclick="cls()">Cancel</button>`);
+ /* TODO: real payment (Google Play Billing / UPI gateway) */
+ $('pyb').onclick=()=>{cls();f();sy();STACK=[['done',[t,m]]];drawPg();draw()}};
+const BEN=a=>`<ul class="rl">${a.map(t=>`<li>${ic('check',18)}<span>${t}</span></li>`).join('')}</ul>`;
+PAGES.pass=PAGES.boost=()=>pgh('Top pass')+`<div class="pad"><div class="q" style="margin:6px 0 0"><b>${PASS?'Your pass is active':inr(99)+' per month'}</b><p style="margin-bottom:0">Your listings show first in search with a Featured tag.</p></div>${BEN(['All your listings above the rest','Featured tag on every card','Cancel any time'])}</div><div class="bar">${PASS?`<button class="btn o" onclick="PASS=0;sy();back();draw();toast('Pass cancelled')">Cancel pass</button>`:`<button class="btn" onclick="pay('Top pass',99,function(){PASS=1},'Your listings now show first for a month.')">Get pass for ${inr(99)} / month</button>`}</div>`;
+window.vk=k=>{VS[k]=1;drawPg()};
+PAGES.kyc=()=>pgh('Get verified')+`<div class="pad"><div class="q" style="margin:6px 0 8px"><b>${ME.vf?'You are verified':'Verified tick, '+inr(299)+' one time'}</b><p style="margin-bottom:0">People trust and call verified owners more. We check your ID and selfie once.</p></div>${ME.vf?'':[['Aadhaar or ID','id'],['Selfie check','se']].map(s=>`<div class="row" style="align-items:center"><div>${s[0]}</div>${VS[s[1]]?'<span style="color:var(--g)">Done</span>':`<button class="chip on" onclick="vk('${s[1]}')">Verify</button>`}</div>`).join('')}</div>${ME.vf?'':`<div class="bar"><button class="btn" onclick="if(!(VS.id&&VS.se))return toast('Finish ID and selfie first');pay('Verified tick',299,function(){ME.vf=1},'The Verified tick now shows on your listings.')">Get Verified for ${inr(299)}</button></div>`}`;
+window.VS=VS;
+const _i=items;items=function(){sy();return _i()};
+const _c=card;card=l=>_c(l).replace('<em>Boosted</em>','<em>Featured</em>');
+
+/* 4. text clean-up: nothing is held by rental. */
+const V=()=>ME.vf?'Verified':'Get the Verified tick · ₹299';
+const TX=[[/pay a refundable deposit/g,'agree the deposit with the owner'],[/, get your deposit back/g,''],[/(ID-verified|Verified) owners, refundable deposits and in-app chat/g,'Verified owners, in-app chat and photo proof at handover'],
+[/A refundable amount held until the item is returned safely\./,'Security money the owner may ask for. You pay it to the owner and get it back from them. rental. never holds your money.'],
+[/Yes\. It is only held on your UPI and released when the owner confirms the return\./,'rental. never touches your money. Rent and deposit go straight to the owner, so keep a receipt or UPI screenshot.'],
+[/Renters pay no fee\. Owners pay 5 to 10% per successful rental, and nothing on the first 10 listings\./,'No commission on rent or deposit. Owners can optionally buy the Top pass or the Verified tick.'],
+[/Pay the rent, the deposit is held on UPI\./,'Pay the rent and deposit directly to the owner.'],[/Return and get your deposit back\./,'Return it and take your deposit back from the owner.'],
+[/Get paid after the return\./,'Collect rent and deposit directly from the renter.'],[/A deposit is returned when the item comes back safely\./,'rental. never collects, holds or transfers any money.'],
+[/Held on the renter's UPI and released after a safe return\./,'Paid directly to the owner and returned by the owner after a safe return.'],
+[/Your mobile number is shared only after an owner accepts your request\./,'Your mobile number is shown to another user only when they tap Get contact number.'],
+[/Deposit refunded after the check/,'Owner returns your deposit after the check'],[/Refundable deposit \(₹\)/,'Deposit you ask for (₹)'],[/Refundable deposit/g,'Deposit asked by owner'],
+[/Super boost: top of search/,'Top pass: show first in search'],[/Boosted for 3 days/,'Top pass is active'],[/KYC and safety/g,'Get verified'],[/Verify to get the badge/,V],[/Verified$/,m=>m]];
+const GONE=['pay','refer','upi','txns','invoice','earnings','bank','offers','insights'].map(p=>`[onclick*="go('${p}')"]`).join(',');
+function scrub(r){if(!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push(n);
+ ns.forEach(n=>{const o=n.nodeValue;let s=o;TX.slice(0,-1).forEach(([a,b])=>s=s.replace(a,b));if(s!==o)n.nodeValue=s});
+ $$(r,GONE+',.rep,.trust').forEach(e=>e.remove());
+ $$(r,'.q').forEach(q=>{if(/KYC needed|First 10 listings/.test(q.textContent))q.remove()});
+ $$(r,'.promo p').forEach(p=>{p.textContent='No service fee, no commission. Call or chat with owners directly.'});$$(r,'.promo small').forEach(e=>e.remove());
+ $$(r,'button[onclick*="Accepted. Chat opened"],button[onclick*="Booking accepted"]').forEach(b=>{if(b.dataset.ak)return;b.dataset.ak=1;b.setAttribute('onclick','ackGate(function(){'+b.getAttribute('onclick')+'})')});
+ $$(r,'.bk').forEach(b=>b.setAttribute('aria-label','Back'));$$(r,'.hb').forEach(b=>b.setAttribute('aria-label','Save item'));$$(r,'.ib').forEach(b=>b.setAttribute('aria-label','Notifications'));$$(r,'.hd .av').forEach(b=>b.setAttribute('aria-label','Profile'))}
+const _d=draw;draw=function(){sy();_d();const a=$('app');
+ if(T=='lend'&&!a.querySelector('.mon')){const s=a.querySelector('.stt');if(s)s.insertAdjacentHTML('afterend',`<div class="q mon" style="margin:14px 18px 0"><b>Get more calls</b><p>Top pass ${inr(99)} a month. Verified tick ${inr(299)} once.</p><div class="two"><button class="btn o" onclick="go('pass')">Top pass</button><button class="btn o" onclick="go('kyc')">Get verified</button></div></div>`)}
+ scrub(a)};
+const _p=drawPg;drawPg=function(){_p();scrub($('pg-root'))};
+draw();if(STACK.length)drawPg();
+})();
+</script>
+
+<style>
+/* ===== My Earning (from v11 earnings report) ===== */
+.repx{margin:14px 18px 0;width:calc(100% - 36px);border-radius:24px;background:var(--y);color:#111;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 22px rgba(255,196,0,.35)}
+.repx>div{flex:1;min-width:0}.repx small{font-size:12px;font-weight:700;opacity:.7;display:block}.repx b{font-size:26px;font-weight:800;letter-spacing:-.05em;display:block;margin:2px 0}.repx em{font-style:normal;font-size:12px;font-weight:800;background:#111;color:var(--y);border-radius:8px;padding:2px 8px}
+</style>
+<script>
+(function(){
+const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[6200,9800,8400,12600,15100,18400],IT=[['Canon DSLR 200D','camera',7200],['Royal Enfield Classic',  'bike',6000],['Camping tent','box',2400],['Bosch drill kit','drill',1700],['PS5 console','phone',1100]];
+window.INI=5;const k=n=>n>=1000?'₹'+(n/1000).toFixed(1).replace('.0','')+'k':'₹'+n;
+PAGES.myearning=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*100):0,r=Math.max(1,Math.round(t/1670)),sc=t/18400,mx=Math.max(...MV);
+ const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');
+ const rows=IT.map(a=>{const v=Math.round(a[2]*sc/10)*10,p=Math.round(a[2]/184);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>${a[0]}</div><b>${inr(v)}</b></div><div class="bgt"><i style="width:${p}%"></i></div><span style="font-size:11.5px">${p}% of this month</span></div>`}).join('');
+ const sp=RENTALS.reduce((a,x)=>a+x.p,0);
+ return pgh('My Earning')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF (demo)')">${ic('receipt',16)}Download</button></div>
+ <div class="chips" style="padding-top:8px">${[5,4,3].map(j=>`<button class="chip ${INI==j?'on':''}" onclick="INI=${j};drawPg()">${MO[j]} 2026</button>`).join('')}</div>
+ <div class="ins4"><div><b>${r}</b>Rentals</div><div><b>${inr(Math.round(t/r))}</b>Avg per rental</div><div><b>${Math.min(88,Math.round(t/260))}%</b>Days booked</div></div>
+ <div class="ch"><svg viewBox="0 0 300 134">${bars}</svg></div>
+ <div class="sec"><h2>By item</h2></div><div class="pad">${rows}</div>
+ <div class="sec"><h2>Payout</h2></div><div class="pad"><div class="row"><span>Gross rent</span>${inr(t)}</div><div class="row"><span>Platform fee (first 10 free)</span>${inr(0)}</div><div class="row" style="font-size:17px"><span style="color:var(--k)">Net payout</span>${inr(t)}</div><div class="row"><span>You spent as renter</span>${inr(sp)}</div></div>
+ <div class="q" style="margin:14px 18px 0"><b>Insight</b><p style="margin-bottom:0">Your camera earns ${Math.round(IT[0][2]/184)}% of the income. List 2 more idle items to cross ${inr(25000)} a month.</p></div>`};
+
+const sp=`<svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 34L14 26L26 29L38 16L50 18L62 4"/></svg>`;
+const _dme=draw;draw=function(){_dme();const a=$('app');
+ if(T=='lend'&&!a.querySelector('.repx')){const s=a.querySelector('.stt');if(s)s.insertAdjacentHTML('afterend',`<button class="repx" onclick="go('myearning')"><div><small>My Earning · Dec</small><b>${inr(MV[5])}</b><em>▲ 22% vs Nov</em></div>${sp}${ic('chev',20)}</button>`)}
+ if(T=='me'&&!a.querySelector('[data-me]')){const al=a.querySelector('.alls');const h='<div data-me="1">'+rowsOf([['wallet','My Earning',"go('myearning')",inr(MV[5])+' this month']])+'</div>';if(al)al.insertAdjacentHTML('afterbegin',h);else{const bt=a.querySelector('.pad .btn.o');if(bt)bt.parentElement.insertAdjacentHTML('beforebegin',h)}}
+ if(T=='lend'){const c=a.querySelectorAll('.stt>div b');if(c.length==3){c[0].textContent=L.filter(x=>x.mine).length;c[2].textContent=inr(MV[5])}}};
+const _scr=PAGES.screens;PAGES.screens=()=>_scr().replace(/(<div class="dh">Lending<\/div>)/,(m)=>m+rowsOf([['grid','My Earning',"go('myearning')"]]));
+draw();if(STACK.length)drawPg();
+})();
+</script>
+
+<script type="module" src="/src/v12-bridge.ts"></script>
+<script>
+(function(){
+  // Persist Ad-Free Pass & Dark Mode
+  window.AD_FREE = localStorage.getItem('rental_ad_free') === '1';
+  if (localStorage.getItem('rental_dark') === '1') {
+    document.documentElement.classList.add('dk');
+  }
+
+  // 1. Wire Google Sign-In to Firebase + Demo fallback
+  const _origObG = window.obG;
+  window.obG = async function() {
+    const b = document.querySelector('.gb');
+    if (b) b.textContent = 'Signing in…';
+    try {
+      if (window.__RENTAL_NATIVE__) {
+        const u = await window.__RENTAL_NATIVE__.googleSignIn();
+        OB.email = u.email || 'you@gmail.com';
+        if (u.name && !OB.name) OB.name = u.name;
+        OB.s = 1;
+        obDraw();
+        return;
+      }
+    } catch (e) {
+      toast('Google Sign-In failed, using demo');
+    }
+    if (_origObG) _origObG();
+  };
+
+  // 2. Wire GPS Geolocation to Capacitor Geolocation
+  window.obLoc = async function() {
+    toast('Finding you…');
+    try {
+      if (window.__RENTAL_NATIVE__) {
+        await window.__RENTAL_NATIVE__.getCurrentLocation();
+        OB.area = 'Current location';
+        obDraw();
+        return;
+      }
+    } catch (e) {}
+    if (!navigator.geolocation) return toast('Location not available');
+    navigator.geolocation.getCurrentPosition(
+      () => { OB.area = 'Current location'; obDraw(); },
+      () => toast('Allow location or pick an area'),
+      { timeout: 8000 }
+    );
+  };
+
+  // 3. Wire Rewarded Ad + Ad-Free Pass (₹79/mo, ₹699/yr) + Smart 5000/- KYC + WhatsApp Redirect
+  window.openAdFreePass = function() {
+    let plan = 'yearly';
+    const renderPassModal = () => {
+      const html = '<h3 class="dh" style="margin:0 0 6px">Rental Ad-Free Pass</h3>' +
+        '<p class="dp" style="margin-bottom:12px">Remove all Rewarded Ads when viewing contact numbers. Billed via Google Play.</p>' +
+        '<div class="opt" style="margin-bottom:12px">' +
+          '<button class="' + (plan==='monthly'?'on':'') + '" id="p-mo">₹79<small>/ month</small></button>' +
+          '<button class="' + (plan==='yearly'?'on':'') + '" id="p-yr">₹699<small>/ year (Save 26%)</small></button>' +
+        '</div>' +
+        '<button class="btn" id="p-pay">Pay ' + (plan==='monthly'?'₹79':'₹699') + ' via Google Play</button>' +
+        '<button class="lk" onclick="cls()">Cancel</button>';
+      let o = document.getElementById('ov');
+      if (!o) {
+        o = document.createElement('div');
+        o.id = 'ov';
+        o.onclick = e => { if (e.target === o) o.remove(); };
+        document.body.appendChild(o);
+      }
+      o.innerHTML = '<div class="sh">' + html + '</div>';
+      document.getElementById('p-mo').onclick = () => { plan = 'monthly'; renderPassModal(); };
+      document.getElementById('p-yr').onclick = () => { plan = 'yearly'; renderPassModal(); };
+      document.getElementById('p-pay').onclick = async () => {
+        const btn = document.getElementById('p-pay');
+        btn.disabled = true;
+        btn.textContent = 'Opening Google Play…';
+        try {
+          const res = window.__RENTAL_NATIVE__
+            ? await window.__RENTAL_NATIVE__.purchasePlan(plan)
+            : { success: true };
+          if (res.success) {
+            window.AD_FREE = true;
+            localStorage.setItem('rental_ad_free', '1');
+            cls();
+            toast('Ad-Free Pass activated! Zero ads.');
+            draw();
+          } else {
+            btn.disabled = false;
+            btn.textContent = 'Pay via Google Play';
+          }
+        } catch (err) {
+          btn.disabled = false;
+          toast('Payment failed');
+        }
+      };
+    };
+    renderPassModal();
+  };
+
+  window.showNum = async function(id) {
+    const l = L.find(x => x.id == id);
+    if (!l) return;
+    // Smart 5000/- KYC Rule: > ₹5,000 requires KYC
+    if (l.p > 5000 && !ME.vf && !ME.kyc) {
+      toast('Items above ₹5,000 require KYC verification');
+      return go('kyc');
+    }
+
+    const revealContact = () => {
+      const p = '+91 98' + String(10000000 + l.id * 3741951).slice(-8);
+      const digits = p.replace(/\D/g, '').slice(-10);
+      const waMsg = encodeURIComponent('Hi ' + l.o + ', I saw "' + l.t + '" on rental. and want to rent it.');
+      let o = document.getElementById('ov');
+      if (!o) {
+        o = document.createElement('div');
+        o.id = 'ov';
+        o.onclick = e => { if (e.target === o) o.remove(); };
+        document.body.appendChild(o);
+      }
+      o.innerHTML = '<div class="sh">' +
+        '<div class="dh" style="margin:0;text-align:center">' + l.o + '</div>' +
+        '<div class="num">' + p + '</div>' +
+        '<div class="two">' +
+          '<a class="btn" href="tel:+91' + digits + '">Call</a>' +
+          '<a class="btn o" target="_blank" href="https://wa.me/91' + digits + '?text=' + waMsg + '">WhatsApp</a>' +
+        '</div>' +
+        '<button class="lk" onclick="cls()">Close</button>' +
+      '</div>';
+    };
+
+    // Premium / Ad-Free users get ZERO ads!
+    if (window.AD_FREE) {
+      return revealContact();
+    }
+
+    // Try real native AdMob Rewarded Ad first
+    if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.isNativeAdMob()) {
+      toast('Loading rewarded ad…');
+      const ok = await window.__RENTAL_NATIVE__.showRewardedAd();
+      if (ok) return revealContact();
+    }
+
+    // Fallback 5s Rewarded Ad UI + Remove Ads button
+    let n = 5;
+    let o = document.getElementById('ov');
+    if (!o) {
+      o = document.createElement('div');
+      o.id = 'ov';
+      o.onclick = e => { if (e.target === o) o.remove(); };
+      document.body.appendChild(o);
+    }
+    o.innerHTML = '<div class="sh">' +
+      '<div class="ad"><i>Ad</i>AdMob Rewarded Ad</div>' +
+      '<p class="dp" style="margin:12px 0">Watch this short ad to see ' + l.o + ''s number.</p>' +
+      '<button class="btn" id="adb" disabled>Show number in 5s</button>' +
+      '<button class="btn o" style="margin-top:10px" onclick="openAdFreePass()">Remove Ads · ₹79/mo or ₹699/yr</button>' +
+    '</div>';
+    const t = setInterval(() => {
+      const b = document.getElementById('adb');
+      if (!b) return clearInterval(t);
+      n--;
+      if (n > 0) b.textContent = 'Show number in ' + n + 's';
+      else {
+        clearInterval(t);
+        b.disabled = false;
+        b.textContent = 'Show number';
+        b.onclick = revealContact;
+      }
+    }, 1000);
+  };
+
+  // Add Dark Mode toggle & Ad-Free Pass to Settings / Profile
+  const _origDraw = window.draw;
+  window.draw = function() {
+    if (_origDraw) _origDraw();
+  };
+  const _origDrawPg = window.drawPg;
+  window.drawPg = function() {
+    if (_origDrawPg) _origDrawPg();
+    const pg = document.querySelector('#pg-root .pg');
+    if (!pg) return;
+    const h1 = pg.querySelector('.pt h1')?.textContent;
+    if (h1 === 'Profile' && !pg.querySelector('#adfree-row')) {
+      const list = pg.querySelector('.mi');
+      if (list) {
+        list.insertAdjacentHTML('beforebegin',
+          '<button id="adfree-row" class="mi" onclick="openAdFreePass()">' +
+          '<svg class="ic" width="22" height="22"><use href="#tag"/></svg>' +
+          '<div>Ad-Free Pass<small>' + (window.AD_FREE ? 'Active · Zero Ads' : '₹79/mo or ₹699/yr via Google Play') + '</small></div>' +
+          '<svg class="ic" width="18" height="18"><use href="#chev"/></svg></button>'
+        );
+      }
+    }
+    if (h1 === 'Settings' && !pg.querySelector('#dk-row')) {
+      const pad = pg.querySelector('.pad');
+      if (pad) {
+        const isDk = document.documentElement.classList.contains('dk');
+        pad.insertAdjacentHTML('beforeend',
+          '<div id="dk-row" class="row" style="align-items:center"><div>Dark mode</div>' +
+          '<button class="sw ' + (isDk ? 'on' : '') + '" onclick="document.documentElement.classList.toggle('dk');localStorage.setItem('rental_dark',document.documentElement.classList.contains('dk')?'1':'0');this.classList.toggle('on')"></button></div>'
+        );
+      }
+    }
+  };
+})();
+</script>
+
+</body>
 </html>
