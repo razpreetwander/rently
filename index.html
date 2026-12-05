@@ -638,7 +638,7 @@ const FD=(l,ph)=>`<label class="lab">${l}</label><input class="in" placeholder="
 /* login with mobile */
 PAGES.otp=()=>pgh('Mobile login')+`<div class="pad">${Q('Enter your mobile number','We send a 4-digit OTP. In this demo any code works.')}<label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" id="mo" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div><div id="otw" style="display:none"><label class="lab">OTP</label><input class="in" id="ot" inputmode="numeric" maxlength="4" placeholder="----" style="letter-spacing:.5em;text-align:center"></div></div><div class="bar"><button class="btn" id="otb" onclick="otpGo()">Send OTP</button></div>`;
 window.otpGo=()=>{const m=$('mo'),w=$('otw');if(w.style.display=='none'){if(!/^[6-9]\d{9}$/.test(m.value))return toast('Enter a valid 10-digit number');w.style.display='block';$('otb').textContent='Verify and continue';return}if($('ot').value.length<4)return toast('Enter the 4-digit OTP');OB.phone=m.value;OB.email='mobile OTP';OB.s=1;STACK=[];drawPg();obDraw()};
-const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',`<button class="btn o" style="margin-top:10px" onclick="go('otp')">Continue with mobile number</button><button class="lk" onclick="OB.on=0;obDraw();draw()">Skip and just browse</button>`)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
+const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',`<button class="lk" onclick="OB.on=0;obDraw();draw()">Skip and just browse</button>`)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
 obDraw();
 /* more pages */
 PAGES.howit=()=>D('How it works',[['Renting','1. Search or post a request. 2. Verify your ID and book. 3. Pay the rent, the deposit is held on UPI. 4. Click photos at handover. 5. Return and get your deposit back.'],['Lending','1. List your item with photos and market value. 2. Accept a booking. 3. Hand over and click photos. 4. Get paid after the return.'],['Requests','Cannot find something? Post a request. People nearby get an alert and offer it to you.']]);
@@ -1197,6 +1197,49 @@ draw();if(STACK.length)drawPg();
       };
       r.readAsDataURL(f);
     });
+  };
+})();
+</script>
+
+
+<script>
+(function(){
+  const _origKyc = PAGES.kyc;
+  PAGES.kyc = function() {
+    let h = _origKyc();
+    if (!ME.vf) {
+      h = h.replace(
+        "['Aadhaar or ID','id']",
+        "['Mobile OTP','otp'],['Aadhaar or ID','id']"
+      );
+      // Add inline OTP verify action when clicking Verify on otp
+      const _origVk = window.vk;
+      window.vk = function(k) {
+        if (k === 'otp') {
+          let o = document.getElementById('ov');
+          if (!o) {
+            o = document.createElement('div');
+            o.id = 'ov';
+            o.onclick = e => { if (e.target === o) o.remove(); };
+            document.body.appendChild(o);
+          }
+          o.innerHTML = '<div class="sh">' +
+            '<h3 class="dh" style="margin:0 0 6px">Verify Mobile via OTP</h3>' +
+            '<p class="dp" style="margin-bottom:10px">OTP verification is required for KYC &amp; Verified badge.</p>' +
+            '<label class="lab">Mobile Number</label>' +
+            '<input class="in" id="kyc-mo" value="' + (ME.phone || '') + '" placeholder="10-digit mobile">' +
+            '<label class="lab">4-Digit OTP</label>' +
+            '<input class="in" id="kyc-otp" inputmode="numeric" maxlength="4" placeholder="----" style="letter-spacing:.5em;text-align:center">' +
+            '<button class="btn" style="margin-top:14px" onclick="if(document.getElementById('kyc-otp').value.length<4)return toast('Enter 4-digit OTP');cls();VS.otp=1;drawPg();toast('Mobile OTP verified!')">Verify OTP</button>' +
+            '<button class="lk" onclick="cls()">Cancel</button>' +
+          '</div>';
+          return;
+        }
+        if (_origVk) _origVk(k);
+      };
+      h = h.replace('!(VS.id&&VS.se)', '!(VS.otp&&VS.id&&VS.se)');
+    }
+    return h;
   };
 })();
 </script>

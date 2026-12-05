@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "330888040131",
+    "project_id": "rental-global",
+    "storage_bucket": "rental-global.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:330888040131:android:fac851ca52da145a205c76",
+        "android_client_info": {
+          "package_name": "com.rently.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn3VC40b1DpSlbSYXnZEFeUku_jAm7uZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
