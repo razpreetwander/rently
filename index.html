@@ -626,7 +626,7 @@ draw();
 const FX='<div class="fx"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><svg class="bd" width="40" height="16" viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q4-6 8 0q4-6 8 0M22 12q3-5 6 0q3-5 6 0"/></svg><div class="pn"><svg width="26" height="26" viewBox="0 0 24 24" fill="#FFC400" stroke="#111" stroke-width="1.8" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5" fill="#111"/></svg><b></b></div></div>';
 const fx=()=>document.querySelectorAll('.rdf,.band .skw').forEach(r=>{if(!r.querySelector('.fx'))r.insertAdjacentHTML('beforeend',FX)});
 const _p=drawPg;drawPg=function(){_p();fx()};const _d=draw;draw=function(){_d();fx();
- if(T=='me'){const b=document.querySelector('#app .pad .btn.o');if(b&&!document.querySelector('.alls'))b.parentElement.insertAdjacentHTML('beforebegin','<div class="alls">'+rowsOf([['grid','All screens',"go('screens')"],['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"]])+'</div>')}};
+ if(T=='me'){const b=document.querySelector('#app .pad .btn.o');if(b&&!document.querySelector('.alls'))b.parentElement.insertAdjacentHTML('beforebegin','<div class="alls">'+rowsOf([['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"]])+'</div>')}};
 /* helpers */
 const D=(t,a,x='')=>pgh(t)+`<div class="pad">${a.map(r=>`<div class="dh">${r[0]}</div><div class="dp">${r[1]}</div>`).join('')}${x}</div>`;
 const Q=(b,p)=>`<div class="q" style="margin:6px 0 12px"><b>${b}</b><p style="margin-bottom:0">${p}</p></div>`;
@@ -638,7 +638,7 @@ const FD=(l,ph)=>`<label class="lab">${l}</label><input class="in" placeholder="
 /* login with mobile */
 PAGES.otp=()=>pgh('Mobile login')+`<div class="pad">${Q('Enter your mobile number','We send a 4-digit OTP. In this demo any code works.')}<label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" id="mo" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div><div id="otw" style="display:none"><label class="lab">OTP</label><input class="in" id="ot" inputmode="numeric" maxlength="4" placeholder="----" style="letter-spacing:.5em;text-align:center"></div></div><div class="bar"><button class="btn" id="otb" onclick="otpGo()">Send OTP</button></div>`;
 window.otpGo=()=>{const m=$('mo'),w=$('otw');if(w.style.display=='none'){if(!/^[6-9]\d{9}$/.test(m.value))return toast('Enter a valid 10-digit number');w.style.display='block';$('otb').textContent='Verify and continue';return}if($('ot').value.length<4)return toast('Enter the 4-digit OTP');OB.phone=m.value;OB.email='mobile OTP';OB.s=1;STACK=[];drawPg();obDraw()};
-const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',`<button class="btn o" style="margin-top:10px" onclick="go('otp')">Continue with mobile number</button><button class="lk" onclick="OB.on=0;obDraw();draw()">Skip and just browse</button><button class="lk" style="padding-top:0" onclick="go('screens')">See all app screens</button>`)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
+const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',`<button class="btn o" style="margin-top:10px" onclick="go('otp')">Continue with mobile number</button><button class="lk" onclick="OB.on=0;obDraw();draw()">Skip and just browse</button>`)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
 obDraw();
 /* more pages */
 PAGES.howit=()=>D('How it works',[['Renting','1. Search or post a request. 2. Verify your ID and book. 3. Pay the rent, the deposit is held on UPI. 4. Click photos at handover. 5. Return and get your deposit back.'],['Lending','1. List your item with photos and market value. 2. Accept a booking. 3. Hand over and click photos. 4. Get paid after the return.'],['Requests','Cannot find something? Post a request. People nearby get an alert and offer it to you.']]);
@@ -667,7 +667,7 @@ S('Lending',[['Add an item',"go('newitem')"],['Earning calculator',"go('calc')"]
 S('Requests',[['Post a request',"go('newreq')"],['I have this item',"go('have',1)"],['Messages',"go('inbox')"]])+
 S('Account',[['Edit profile',"go('edit')"],['KYC and safety',"go('kyc')"],['Saved items',"go('saved')"],['Payments',"go('pay')"],['UPI methods',"go('upi')"],['Payment history',"go('txns')"],['Invoice',"go('invoice')"],['Reviews',"go('reviews')"],['Refer and earn',"go('refer')"],['Offers',"go('offers')"],['Notifications',"go('notif')"],['Language',"go('lang')"],['Blocked users',"go('blocked')"],['Settings',"go('set')"]])+
 S('Help',[['Help',"go('help')"],['How it works',"go('howit')"],['FAQ',"go('faq')"],['Contact support',"go('contact')"],['Support tickets',"go('ticket')"],['Safety guidelines',"go('safety')"],['Report',"go('report')"],['About rental.',"go('about')"],['Delete account',"go('del')"]])+`</div>`};
-const _s=PAGES.set;PAGES.set=()=>_s().replace('<p class="ver"','<div class="sec"><h2>More</h2></div>'+rowsOf([['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"],['msg','Booking requests',"go('orders')"],['tag','Payment history',"go('txns')"],['shield','Rental agreement',"go('agreement')"],['help','FAQ and how it works',"go('howit')"],['gear','Language',"go('lang')"],['grid','All screens',"go('screens')"]])+'<p class="ver"');
+const _s=PAGES.set;PAGES.set=()=>_s().replace('<p class="ver"','<div class="sec"><h2>More</h2></div>'+rowsOf([['wallet','Earnings and payouts',"go('earnings')"],['box','My listings',"go('mylist')"],['msg','Booking requests',"go('orders')"],['tag','Payment history',"go('txns')"],['shield','Rental agreement',"go('agreement')"],['help','FAQ and how it works',"go('howit')"],['gear','Language',"go('lang')"]])+'<p class="ver"');
 draw();
 })();
 </script>
@@ -1083,6 +1083,120 @@ draw();if(STACK.length)drawPg();
         );
       }
     }
+  };
+})();
+</script>
+
+
+<script>
+(function(){
+  // Wire Filter button on Rent tab & quick action bar on Lend tab
+  const _d = window.draw;
+  window.draw = function() {
+    if (_d) _d();
+    const a = document.getElementById('app');
+    if (!a) return;
+    if (T === 'rent') {
+      const sb = a.querySelector('.sb');
+      if (sb && !sb.querySelector('#flt-btn')) {
+        sb.insertAdjacentHTML('beforeend', '<button id="flt-btn" type="button" style="padding:6px;border-radius:12px;background:var(--bg2);font-size:12px;font-weight:800" onclick="event.preventDefault();go('filters')">Filters</button>');
+      }
+    }
+    if (T === 'lend') {
+      const stt = a.querySelector('.stt');
+      if (stt && !a.querySelector('#lend-quick')) {
+        stt.insertAdjacentHTML('afterend',
+          '<div id="lend-quick" class="chips" style="padding:12px 18px 2px">' +
+            '<button class="chip" onclick="go('orders')">Booking requests</button>' +
+            '<button class="chip" onclick="go('mylist')">My listings</button>' +
+            '<button class="chip" onclick="go('inbox')">Messages</button>' +
+            '<button class="chip" onclick="go('calc')">Earning calculator</button>' +
+          '</div>'
+        );
+      }
+    }
+  };
+
+  // Wire Help & Settings & Profile sub-screens into their natural workflows
+  const _pg = window.drawPg;
+  window.drawPg = function() {
+    if (_pg) _pg();
+    const pg = document.querySelector('#pg-root .pg');
+    if (!pg) return;
+    const h1 = pg.querySelector('.pt h1')?.textContent;
+
+    if (h1 === 'Profile' && !pg.querySelector('#wf-inbox')) {
+      const notifBtn = [...pg.querySelectorAll('.mi')].find(b => b.textContent.includes('Notifications'));
+      if (notifBtn) {
+        notifBtn.insertAdjacentHTML('beforebegin',
+          '<button id="wf-inbox" class="mi" onclick="go('inbox')"><svg class="ic" width="22" height="22"><use href="#msg"/></svg><div>Messages<small>Chats with owners &amp; renters</small></div><svg class="ic" width="18" height="18"><use href="#chev"/></svg></button>' +
+          '<button class="mi" onclick="go('myearning')"><svg class="ic" width="22" height="22"><use href="#wallet"/></svg><div>My Earning<small>Monthly income &amp; analytics</small></div><svg class="ic" width="18" height="18"><use href="#chev"/></svg></button>' +
+          '<button class="mi" onclick="go('orders')"><svg class="ic" width="22" height="22"><use href="#box"/></svg><div>Booking requests<small>Accept or decline incoming requests</small></div><svg class="ic" width="18" height="18"><use href="#chev"/></svg></button>'
+        );
+      }
+    }
+
+    if (h1 === 'Help' && !pg.querySelector('#wf-help-links')) {
+      const pad = pg.querySelector('.pad');
+      if (pad) {
+        pad.insertAdjacentHTML('beforeend',
+          '<div id="wf-help-links" style="margin-top:14px">' +
+            rowsOf([
+              ['book', 'How it works', "go('howit')"],
+              ['help', 'FAQ', "go('faq')"],
+              ['shield', 'Safety guidelines', "go('safety')"],
+              ['receipt', 'Cancellation policy', "go('cancel')"],
+              ['msg', 'Support tickets', "go('ticket')"]
+            ]) +
+          '</div>'
+        );
+      }
+    }
+
+    if (h1 === 'Settings' && !pg.querySelector('#wf-set-links')) {
+      const ver = pg.querySelector('.ver');
+      if (ver) {
+        ver.insertAdjacentHTML('beforebegin',
+          '<div id="wf-set-links">' +
+            rowsOf([
+              ['user', 'Blocked users', "go('blocked')"],
+              ['shield', 'Liability disclaimer', "go('disclaimer')"],
+              ['box', 'About rental.', "go('about')"]
+            ]) +
+          '</div>'
+        );
+      }
+    }
+
+    if (h1 === 'My rating' && !pg.querySelector('#wf-rev-btn')) {
+      pg.insertAdjacentHTML('beforeend', '<div id="wf-rev-btn" class="pad"><button class="btn o" onclick="go('reviews')">See all reviews</button></div>');
+    }
+  };
+  if (window.draw) window.draw();
+})();
+</script>
+
+
+<script>
+(function(){
+  const origAddPh = window.addPh;
+  window.addPh = function(inp) {
+    [...inp.files].slice(0, 4 - PH.length).forEach(f => {
+      const r = new FileReader();
+      r.onload = async () => {
+        let res = r.result;
+        if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.compressImage) {
+          res = await window.__RENTAL_NATIVE__.compressImage(res, 100 * 1024);
+        }
+        PH.push(res);
+        const adp = document.getElementById('adp');
+        if (adp) {
+          adp.insertAdjacentHTML('beforebegin', '<img class="ph1" src="' + res + '">');
+          if (PH.length >= 4) adp.style.display = 'none';
+        }
+      };
+      r.readAsDataURL(f);
+    });
   };
 })();
 </script>

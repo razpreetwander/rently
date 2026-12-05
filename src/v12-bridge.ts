@@ -1,3 +1,4 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { signInWithGoogle, logoutUser } from './services/firebase';
 import {
   PREMIUM_PLANS,
@@ -8,6 +9,28 @@ import {
 } from './services/billingAndAds';
 import { getCurrentCoords, openWhatsApp, shareItem } from './utils/geo';
 
+interface NativeAuthPlugin {
+  googleLogin(): Promise<{
+    success: boolean;
+    uid?: string;
+    name?: string;
+    email?: string;
+    fallbackAllowed?: boolean;
+    reason?: string;
+  }>;
+  signOut(): Promise<void>;
+}
+
+interface ImageCompressPlugin {
+  compressBase64(options: { dataUrl: string; maxBytes?: number }): Promise<{
+    dataUrl: string;
+    bytes: number;
+  }>;
+}
+
+const NativeAuth = registerPlugin<NativeAuthPlugin>('NativeAuth');
+const ImageCompress = registerPlugin<ImageCompressPlugin>('ImageCompress');
+
 export interface RentalNativeBridge {
   googleSignIn: () => Promise<{ email: string; name: string; uid: string }>;
   logout: () => Promise<void>;
@@ -16,6 +39,7 @@ export interface RentalNativeBridge {
   showRewardedAd: () => Promise<boolean>;
   purchasePlan: (plan: 'monthly' | 'yearly') => Promise<{ success: boolean; provider: string }>;
   purchaseSku: (sku: string) => Promise<{ success: boolean; provider: string }>;
+  compressImage: (dataUrl: string, maxBytes?: number) => Promise<string>;
   openWhatsApp: (phone: string, text?: string) => void;
   shareItem: (title: string, text: string) => Promise<boolean>;
   plans: typeof PREMIUM_PLANS;
@@ -31,10 +55,33 @@ initAdMob();
 
 window.__RENTAL_NATIVE__ = {
   googleSignIn: async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const res = await NativeAuth.googleLogin();
+        if (res.success && res.email) {
+          return {
+            email: res.email,
+            name: res.name || 'Rental User',
+            uid: res.uid || 'fb-user',
+          };
+        }
+      } catch {
+        // Fall back to web/demo if google-services.json not yet added
+      }
+    }
     const user = await signInWithGoogle();
     return { email: user.email, name: user.displayName, uid: user.uid };
   },
-  logout: logoutUser,
+  logout: async () => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await NativeAuth.signOut();
+      } catch {
+        // ignore
+      }
+    }
+    await logoutUser();
+  },
   getCurrentLocation: getCurrentCoords,
   isNativeAdMob: isNativeAdMobAvailable,
   showRewardedAd: triggerNativeRewardedAd,
@@ -46,6 +93,17 @@ window.__RENTAL_NATIVE__ = {
     const plan = sku.includes('yearly') ? 'yearly' : 'monthly';
     const res = await purchaseGooglePlaySubscription(plan);
     return { success: res.success, provider: res.provider };
+  },
+  compressImage: async (dataUrl, maxBytes = 100 * 1024) => {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const res = await ImageCompress.compressBase64({ dataUrl, maxBytes });
+        return res.dataUrl;
+      } catch {
+        // fallback to original
+      }
+    }
+    return dataUrl;
   },
   openWhatsApp,
   shareItem: (title, text) => shareItem(title, text, window.location.href),

@@ -41,6 +41,10 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
+      - name: Print Debug SHA-1 for Firebase
+        working-directory: android
+        run: ./gradlew signingReport | grep -E "Variant:|SHA1:|SHA-256:" || true
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
