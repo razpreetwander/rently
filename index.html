@@ -1370,160 +1370,6 @@ draw();if(STACK.length)drawPg();
 
   window.submitNewListing = async function(btn) {
     const t = (document.getElementById('it')?.value || '').trim();
-    const p = +(document.getElementById('ip')?.value || 0);
-    if (!t || !p) return toast('Add name and rent');
-
-    const catEl = document.querySelector('#ic2 .on');
-    const catName = catEl ? catEl.textContent.trim() : 'Rooms';
-    const per = document.getElementById('ipr')?.value || 'day';
-    const dep = +(document.getElementById('id')?.value || 0);
-    const desc = document.getElementById('idc')?.value || 'No description';
-
-    btn.disabled = true;
-    const origText = btn.textContent;
-    btn.textContent = 'Uploading photos…';
-
-    try {
-      const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : [];
-      const uploadedUrls = [];
-      for (const photo of rawPhotos) {
-        const url = await window.__RENTAL_NATIVE__.uploadImage(photo);
-        if (!url || !url.startsWith('https://')) {
-          throw new Error('Photo upload failed');
-        }
-        uploadedUrls.push(url);
-      }
-
-      btn.textContent = 'Publishing…';
-      const catIdx = Math.max(1, CATS.findIndex(c => c[0] === catName));
-      await window.__RENTAL_NATIVE__.postWorker('/listing', {
-        title: t,
-        category: catIdx,
-        price: p,
-        per,
-        deposit: dep,
-        area: LOC.area || 'Nearby',
-        lat: LOC.lat || 28.6139,
-        lng: LOC.lng || 77.2090,
-        description: desc,
-        photos: uploadedUrls
-      });
-
-      L.unshift({
-        id: Date.now(),
-        t,
-        c: catName,
-        p,
-        per,
-        dep,
-        a: LOC.area || 'Nearby',
-        km: 0,
-        o: ME.name,
-        v: ME.vf ? 1 : 0,
-        desc,
-        img: uploadedUrls[0] || '',
-        photos: uploadedUrls,
-        mine: 1
-      });
-      window.PH = [];
-      STACK = [['done', ['Item listed', 'Nearby people can now find it.']]];
-      drawPg();
-      draw();
-    } catch (err) {
-      console.error('[submitNewListing]', err);
-      toast('Photo upload nahi hui, dobara try karo');
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-  };
-})();
-</script>
-
-
-<script>
-(function(){
-  // Check real Firebase Auth state on startup
-  setTimeout(async () => {
-    if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.getCurrentUser) {
-      try {
-        const u = await window.__RENTAL_NATIVE__.getCurrentUser();
-        if (u && u.loggedIn) {
-          ME.uid = u.uid || '';
-          ME.name = u.name || ME.name || 'User';
-          ME.email = u.email || '';
-          OB.on = 0;
-          obDraw();
-          draw();
-        }
-      } catch (err) {
-        window.__RENTAL_NATIVE__.logError('startupAuth', err);
-      }
-    }
-  }, 300);
-
-  // Override obG to show exact real error on screen if Google Login fails (no fake login)
-  window.obG = async function() {
-    const b = document.querySelector('.gb');
-    if (b) { b.disabled = true; b.textContent = 'Signing in…'; }
-    const oldErr = document.getElementById('ob-err');
-    if (oldErr) oldErr.remove();
-
-    try {
-      const u = await window.__RENTAL_NATIVE__.googleSignIn();
-      OB.email = u.email;
-      OB.name = u.name || '';
-      ME.uid = u.uid || '';
-      OB.s = 1;
-      obDraw();
-    } catch (e) {
-      const msg = (e && e.message) ? e.message : 'Google Sign-In failed';
-      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.logError) {
-        window.__RENTAL_NATIVE__.logError('googleLogin', e);
-      }
-      toast(msg);
-      if (b) {
-        b.disabled = false;
-        b.textContent = 'Continue with Google';
-        b.insertAdjacentHTML('afterend', '<div id="ob-err" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#ffebee;color:#c62828;font-size:12.5px;font-weight:700;text-align:center">' + msg + '</div>');
-      }
-    }
-  };
-
-  // Override obLoc to capture real GPS lat/lng
-  window.obLoc = async function() {
-    toast('Finding your GPS location…');
-    try {
-      const pos = await window.__RENTAL_NATIVE__.getCurrentLocation();
-      LOC.lat = pos.lat;
-      LOC.lng = pos.lng;
-      OB.area = 'Current location';
-      obDraw();
-      window.syncFromSupabase();
-    } catch (e) {
-      toast('Allow GPS location or pick an area on the map');
-    }
-  };
-
-  // Save profile to Cloudflare Worker on onboarding finish
-  const _origObF = window.obF;
-  window.obF = async function() {
-    if (_origObF) _origObF();
-    if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.postWorker) {
-      try {
-        await window.__RENTAL_NATIVE__.postWorker('/profile', {
-          name: ME.name,
-          phone: ME.phone
-        });
-      } catch (err) {
-        window.__RENTAL_NATIVE__.logError('postProfile', err);
-      }
-    }
-    window.syncFromSupabase();
-  };
-
-  // Strict submitNewListing with Worker's exact 'descr' field & real lat/lng check
-  window.submitNewListing = async function(btn) {
-    const t = (document.getElementById('it')?.value || '').trim();
     const p = Math.round(+(document.getElementById('ip')?.value || 0));
     if (!t || !p) return toast('Add name and rent');
     if (typeof LOC.lat !== 'number' || typeof LOC.lng !== 'number') {
@@ -1539,19 +1385,54 @@ draw();if(STACK.length)drawPg();
 
     btn.disabled = true;
     const origText = btn.textContent;
-    btn.textContent = 'Uploading photos…';
 
+    function formatWorkerError(err, fallbackPrefix) {
+      const raw = String(err && err.message ? err.message : err);
+      const codeMatch = raw.match(/(?:HTTP\s+)?(\d{3})\s*:/i);
+      const code = codeMatch ? codeMatch[1] : '';
+      const jsonMatch = raw.match(/(\{[\s\S]*\})/);
+      if (jsonMatch) {
+        try {
+          const parsed = JSON.parse(jsonMatch[1]);
+          const part = String(parsed.detail || parsed.error || raw).slice(0, 75);
+          return fallbackPrefix + (code ? ' (' + code + ')' : '') + ': ' + part;
+        } catch (e) {}
+      }
+      return fallbackPrefix + (code ? ' (' + code + ')' : '') + ': ' + raw.slice(0, 75);
+    }
+
+    // Step 1: Upload compressed photos (50-100 KB) to Worker /upload
+    const uploadedUrls = [];
     try {
+      btn.textContent = 'Uploading photos…';
       const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : [];
-      const uploadedUrls = [];
       for (const photo of rawPhotos) {
         const url = await window.__RENTAL_NATIVE__.uploadImage(photo);
         if (!url || !url.startsWith('https://')) {
-          throw new Error('Photo upload failed');
+          throw new Error('Invalid R2 URL returned');
         }
         uploadedUrls.push(url);
       }
+    } catch (err) {
+      console.error('[photoUpload]', err);
+      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.logError) {
+        window.__RENTAL_NATIVE__.logError('photoUpload', err);
+      }
+      const msg = String(err && err.message ? err.message : err);
+      if (/401|Not logged in/i.test(msg)) {
+        toast('Please sign in with Google first');
+        STACK = []; drawPg();
+        OB.on = 1; OB.s = 0; obDraw();
+        return;
+      }
+      toast(formatWorkerError(err, 'Photo upload failed'));
+      btn.disabled = false;
+      btn.textContent = origText;
+      return;
+    }
 
+    // Step 2: Save listing to Worker POST /listing
+    try {
       btn.textContent = 'Publishing…';
       const catIdx = Math.max(1, CATS.findIndex(c => c[0] === catName));
       const res = await window.__RENTAL_NATIVE__.postWorker('/listing', {
@@ -1587,17 +1468,18 @@ draw();if(STACK.length)drawPg();
       drawPg();
       draw();
     } catch (err) {
-      const msg = String(err && err.message ? err.message : err);
+      console.error('[listingSave]', err);
       if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.logError) {
-        window.__RENTAL_NATIVE__.logError('submitNewListing', err);
+        window.__RENTAL_NATIVE__.logError('listingSave', err);
       }
+      const msg = String(err && err.message ? err.message : err);
       if (/401|Not logged in/i.test(msg)) {
         toast('Please sign in with Google first');
         STACK = []; drawPg();
         OB.on = 1; OB.s = 0; obDraw();
         return;
       }
-      toast('Photo upload nahi hui, dobara try karo');
+      toast(formatWorkerError(err, 'Listing save failed'));
       btn.disabled = false;
       btn.textContent = origText;
     }

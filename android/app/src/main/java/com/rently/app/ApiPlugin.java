@@ -57,7 +57,11 @@ public class ApiPlugin extends Plugin {
                     try (Response res = http.newCall(req).execute()) {
                         String respStr = res.body() != null ? res.body().string() : "{}";
                         if (!res.isSuccessful()) {
-                            call.reject(res.code() + ": " + respStr);
+                            String errMsg = "HTTP " + res.code() + ": " + respStr;
+                            Log.e(TAG, "postWorker " + path + " -> " + errMsg);
+                            com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                                .recordException(new Exception("postWorker " + path + " " + errMsg));
+                            call.reject(errMsg);
                             return;
                         }
                         JSObject out = new JSObject(respStr.isEmpty() ? "{}" : respStr);
@@ -65,6 +69,7 @@ public class ApiPlugin extends Plugin {
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "postWorker failed", e);
+                    com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().recordException(e);
                     call.reject("Worker error: " + e.getMessage());
                 }
             });
