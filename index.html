@@ -906,9 +906,10 @@ draw();if(STACK.length)drawPg();
         return;
       }
     } catch (e) {
-      toast('Google Sign-In failed, using demo');
+      toast(e && e.message ? e.message : 'Google Sign-In failed');
+      if (b) b.textContent = 'Continue with Google';
+      return;
     }
-    if (_origObG) _origObG();
   };
 
   // 2. Wire GPS Geolocation to Capacitor Geolocation
@@ -1376,12 +1377,15 @@ draw();if(STACK.length)drawPg();
   };
 
   window.submitNewListing = async function(btn) {
-    const pg = document.querySelector('#pg-root .pg');
-    if (!pg) return;
-    const inputs = [...pg.querySelectorAll('.in')];
-    const title = (inputs[0]?.value || '').trim();
-    const price = Number(inputs[1]?.value || 0);
-    if (!title || !price) return toast('Enter item name and price');
+    const t = (document.getElementById('it')?.value || '').trim();
+    const p = +(document.getElementById('ip')?.value || 0);
+    if (!t || !p) return toast('Add name and rent');
+
+    const catEl = document.querySelector('#ic2 .on');
+    const catName = catEl ? catEl.textContent.trim() : 'Rooms';
+    const per = document.getElementById('ipr')?.value || 'day';
+    const dep = +(document.getElementById('id')?.value || 0);
+    const desc = document.getElementById('idc')?.value || 'No description';
 
     btn.disabled = true;
     const origText = btn.textContent;
@@ -1390,8 +1394,8 @@ draw();if(STACK.length)drawPg();
     try {
       const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : [];
       const uploadedUrls = [];
-      for (const p of rawPhotos) {
-        const url = await window.__RENTAL_NATIVE__.uploadImage(p);
+      for (const photo of rawPhotos) {
+        const url = await window.__RENTAL_NATIVE__.uploadImage(photo);
         if (!url || !url.startsWith('https://')) {
           throw new Error('Photo upload failed');
         }
@@ -1399,40 +1403,38 @@ draw();if(STACK.length)drawPg();
       }
 
       btn.textContent = 'Publishing…';
-      const catSel = pg.querySelector('select.in');
-      const catName = catSel ? catSel.value : 'Rooms';
       const catIdx = Math.max(1, CATS.findIndex(c => c[0] === catName));
-
-      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.postWorker) {
-        await window.__RENTAL_NATIVE__.postWorker('/listing', {
-          title,
-          category: catIdx,
-          price,
-          per: 'day',
-          area: LOC.area || 'Nearby',
-          lat: LOC.lat || 28.6139,
-          lng: LOC.lng || 77.2090,
-          photos: uploadedUrls
-        });
-      }
+      await window.__RENTAL_NATIVE__.postWorker('/listing', {
+        title: t,
+        category: catIdx,
+        price: p,
+        per,
+        deposit: dep,
+        area: LOC.area || 'Nearby',
+        lat: LOC.lat || 28.6139,
+        lng: LOC.lng || 77.2090,
+        description: desc,
+        photos: uploadedUrls
+      });
 
       L.unshift({
         id: Date.now(),
-        t: title,
+        t,
         c: catName,
-        p: price,
-        per: 'day',
-        dep: 0,
+        p,
+        per,
+        dep,
         a: LOC.area || 'Nearby',
-        km: 0.1,
+        km: 0,
         o: ME.name,
         v: ME.vf ? 1 : 0,
+        desc,
         img: uploadedUrls[0] || '',
         photos: uploadedUrls,
         mine: 1
       });
       window.PH = [];
-      STACK = [['done', ['Item listed', 'People nearby can now see your item.']]];
+      STACK = [['done', ['Item listed', 'Nearby people can now find it.']]];
       drawPg();
       draw();
     } catch (err) {

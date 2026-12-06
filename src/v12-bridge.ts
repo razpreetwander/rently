@@ -75,18 +75,15 @@ pingSupabase();
 window.__RENTAL_NATIVE__ = {
   googleSignIn: async () => {
     if (Capacitor.isNativePlatform()) {
-      try {
-        const res = await NativeAuth.googleLogin();
-        if (res.success && res.email) {
-          return {
-            email: res.email,
-            name: res.name || 'Rental User',
-            uid: res.uid || 'fb-user',
-          };
-        }
-      } catch {
-        // Fall back to web/demo if needed
+      const res = await NativeAuth.googleLogin();
+      if (res.success && res.email) {
+        return {
+          email: res.email,
+          name: res.name || 'Rental User',
+          uid: res.uid || 'fb-user',
+        };
       }
+      throw new Error(res.reason || 'Google Sign-In failed');
     }
     const user = await signInWithGoogle();
     return { email: user.email, name: user.displayName, uid: user.uid };
