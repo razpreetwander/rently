@@ -1361,5 +1361,89 @@ draw();if(STACK.length)drawPg();
 })();
 </script>
 
+
+<script>
+(function(){
+  const _origNewItem = PAGES.newitem;
+  PAGES.newitem = function() {
+    let h = _origNewItem();
+    // Replace Publish button handler with strict photo upload -> https check -> postWorker('/listing')
+    h = h.replace(
+      /onclick="[^"]*Item listed[^"]*"/,
+      'onclick="submitNewListing(this)"'
+    );
+    return h;
+  };
+
+  window.submitNewListing = async function(btn) {
+    const pg = document.querySelector('#pg-root .pg');
+    if (!pg) return;
+    const inputs = [...pg.querySelectorAll('.in')];
+    const title = (inputs[0]?.value || '').trim();
+    const price = Number(inputs[1]?.value || 0);
+    if (!title || !price) return toast('Enter item name and price');
+
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = 'Uploading photos…';
+
+    try {
+      const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : [];
+      const uploadedUrls = [];
+      for (const p of rawPhotos) {
+        const url = await window.__RENTAL_NATIVE__.uploadImage(p);
+        if (!url || !url.startsWith('https://')) {
+          throw new Error('Photo upload failed');
+        }
+        uploadedUrls.push(url);
+      }
+
+      btn.textContent = 'Publishing…';
+      const catSel = pg.querySelector('select.in');
+      const catName = catSel ? catSel.value : 'Rooms';
+      const catIdx = Math.max(1, CATS.findIndex(c => c[0] === catName));
+
+      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.postWorker) {
+        await window.__RENTAL_NATIVE__.postWorker('/listing', {
+          title,
+          category: catIdx,
+          price,
+          per: 'day',
+          area: LOC.area || 'Nearby',
+          lat: LOC.lat || 28.6139,
+          lng: LOC.lng || 77.2090,
+          photos: uploadedUrls
+        });
+      }
+
+      L.unshift({
+        id: Date.now(),
+        t: title,
+        c: catName,
+        p: price,
+        per: 'day',
+        dep: 0,
+        a: LOC.area || 'Nearby',
+        km: 0.1,
+        o: ME.name,
+        v: ME.vf ? 1 : 0,
+        img: uploadedUrls[0] || '',
+        photos: uploadedUrls,
+        mine: 1
+      });
+      window.PH = [];
+      STACK = [['done', ['Item listed', 'People nearby can now see your item.']]];
+      drawPg();
+      draw();
+    } catch (err) {
+      console.error('[submitNewListing]', err);
+      toast('Photo upload nahi hui, dobara try karo');
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  };
+})();
+</script>
+
 </body>
 </html>

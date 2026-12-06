@@ -8,9 +8,18 @@ interface CloudApiPlugin {
   postWorker(options: { path: string; body: Record<string, unknown> }): Promise<Record<string, unknown>>;
   nearbyListings(options: { lat: number; lng: number; km: number }): Promise<{ items: unknown[] }>;
   uploadJpeg(options: { dataUrl: string }): Promise<{ url?: string; key?: string }>;
+  logError(options: { tag: string; message: string }): Promise<void>;
 }
 
 const CloudApi = registerPlugin<CloudApiPlugin>('CloudApi');
+
+export function logCloudError(tag: string, err: unknown): void {
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`[${tag}]`, err);
+  if (Capacitor.isNativePlatform()) {
+    CloudApi.logError({ tag, message }).catch(() => {});
+  }
+}
 
 export async function fetchNearbyListings(
   lat: number,
@@ -21,8 +30,8 @@ export async function fetchNearbyListings(
     try {
       const res = await CloudApi.nearbyListings({ lat, lng, km });
       return Array.isArray(res.items) ? res.items : [];
-    } catch {
-      // Fallback to fetch
+    } catch (err) {
+      logCloudError('nearbyListings', err);
     }
   }
 
@@ -67,9 +76,10 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
   try {
     if (Capacitor.isNativePlatform()) {
       const res = await CloudApi.uploadJpeg({ dataUrl });
-      if (typeof res.url === 'string' && res.url) {
+      if (typeof res.url === 'string' && res.url.startsWith('https://')) {
         return res.url;
       }
+      throw new Error('Invalid R2 upload URL');
     } else if (idToken) {
       const blob = dataUrlToBlob(dataUrl);
       const res = await fetch(`${WORKER_URL}/upload`, {
@@ -80,16 +90,18 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
         },
         body: blob,
       });
-      if (res.ok) {
-        const json = (await res.json()) as { url?: string };
-        if (json.url) return json.url;
+      if (!res.ok) throw new Error(`R2 upload failed: ${res.status}`);
+      const json = (await res.json()) as { url?: string };
+      if (typeof json.url === 'string' && json.url.startsWith('https://')) {
+        return json.url;
       }
+      throw new Error('Missing https URL from R2 /upload');
     }
-  } catch {
-    // Fall through to Cloudinary backup
+  } catch (err) {
+    logCloudError('R2Upload', err);
   }
 
-  // 2. Backup: Cloudinary unsigned upload (when configured in .env)
+  // 2. Fallback: Cloudinary unsigned upload (only runs if R2 fails AND .env keys are set)
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
   if (cloudName && uploadPreset) {
@@ -101,16 +113,18 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
         method: 'POST',
         body: form,
       });
-      if (res.ok) {
-        const json = (await res.json()) as { secure_url?: string };
-        if (json.secure_url) return json.secure_url;
+      if (!res.ok) throw new Error(`Cloudinary upload failed: ${res.status}`);
+      const json = (await res.json()) as { secure_url?: string };
+      if (typeof json.secure_url === 'string' && json.secure_url.startsWith('https://')) {
+        return json.secure_url;
       }
-    } catch {
-      // Fallback to compressed dataUrl
+      throw new Error('Missing secure_url from Cloudinary');
+    } catch (err) {
+      logCloudError('CloudinaryUpload', err);
     }
   }
 
-  return dataUrl;
+  throw new Error('Photo upload failed');
 }
 
 export async function pingSupabase(): Promise<void> {
@@ -118,7 +132,7 @@ export async function pingSupabase(): Promise<void> {
     await fetch(`${SUPABASE_URL}/rest/v1/`, {
       headers: { apikey: SUPABASE_ANON_KEY },
     });
-  } catch {
-    // Ignore offline
+  } catch (err) {
+    logCloudError('SupabasePing', err);
   }
 }

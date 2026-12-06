@@ -144,11 +144,24 @@ public class ApiPlugin extends Plugin {
                         }
                         call.resolve(new JSObject(respStr));
                     }
-                } catch (Exception e) {
-                    Log.e(TAG, "uploadJpeg failed", e);
-                    call.reject("Upload error: " + e.getMessage());
-                }
-            });
+                    } catch (Exception e) {
+                        Log.e(TAG, "uploadJpeg failed", e);
+                        com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().recordException(e);
+                        call.reject("Upload error: " + e.getMessage());
+                    }
+                });
         }).addOnFailureListener(e -> call.reject("Token error: " + e.getMessage()));
+    }
+
+    @PluginMethod
+    public void logError(PluginCall call) {
+        String tag = call.getString("tag", "RentlyJS");
+        String message = call.getString("message", "Unknown error");
+        Log.e(tag, message);
+        try {
+            com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                .recordException(new Exception(tag + ": " + message));
+        } catch (Exception ignored) {}
+        call.resolve();
     }
 }
