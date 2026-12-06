@@ -22,8 +22,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        rental {
+            storeFile file('rental-signing.jks')
+            storePassword 'rental2026'
+            keyAlias 'rental'
+            keyPassword 'rental2026'
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.rental
+        }
         release {
+            signingConfig signingConfigs.rental
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
