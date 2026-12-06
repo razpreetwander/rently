@@ -99,12 +99,56 @@ public class ApiPlugin extends Plugin {
                     JSONArray arr = new JSONArray(respStr);
                     JSObject out = new JSObject();
                     out.put("items", arr);
-                    call.resolve(out);
+                        call.resolve(out);
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "nearbyListings failed", e);
+                    call.reject("Supabase error: " + e.getMessage());
                 }
-            } catch (Exception e) {
-                Log.e(TAG, "nearbyListings failed", e);
-                call.reject("Supabase error: " + e.getMessage());
-            }
-        });
+            });
+    }
+
+    @PluginMethod
+    public void uploadJpeg(PluginCall call) {
+        String dataUrl = call.getString("dataUrl");
+        if (dataUrl == null || dataUrl.isEmpty()) {
+            call.reject("dataUrl is required");
+            return;
+        }
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            call.reject("Not logged in with Firebase");
+            return;
+        }
+
+        user.getIdToken(false).addOnSuccessListener(result -> {
+            String token = result.getToken();
+            pool.execute(() -> {
+                try {
+                    String b64 = dataUrl.contains(",") ? dataUrl.substring(dataUrl.indexOf(',') + 1) : dataUrl;
+                    byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                    MediaType jpegType = MediaType.get("image/jpeg");
+
+                    Request req = new Request.Builder()
+                        .url(WORKER + "/upload")
+                        .header("Authorization", "Bearer " + token)
+                        .post(RequestBody.create(bytes, jpegType))
+                        .build();
+
+                    try (Response res = http.newCall(req).execute()) {
+                        String respStr = res.body() != null ? res.body().string() : "{}";
+                        if (!res.isSuccessful()) {
+                            call.reject(res.code() + ": " + respStr);
+                            return;
+                        }
+                        call.resolve(new JSObject(respStr));
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "uploadJpeg failed", e);
+                    call.reject("Upload error: " + e.getMessage());
+                }
+            });
+        }).addOnFailureListener(e -> call.reject("Token error: " + e.getMessage()));
     }
 }

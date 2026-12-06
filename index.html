@@ -1318,5 +1318,48 @@ draw();if(STACK.length)drawPg();
 })();
 </script>
 
+
+<script>
+(function(){
+  // Upload PH photos to R2 /upload and post listing to Worker /listing with photos array
+  const _origDrawPg = window.drawPg;
+  window.drawPg = function() {
+    const s = STACK[STACK.length - 1];
+    if (s && s[0] === 'done' && s[1][0] === 'Item listed') {
+      const mine = L.find(x => x.mine);
+      if (mine && window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.postWorker) {
+        (async () => {
+          try {
+            const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : (mine.img ? [mine.img] : []);
+            const uploadedUrls = [];
+            for (const p of rawPhotos) {
+              const url = await window.__RENTAL_NATIVE__.uploadImage(p);
+              uploadedUrls.push(url);
+            }
+            if (uploadedUrls.length) mine.photos = uploadedUrls;
+            const catIdx = Math.max(1, CATS.findIndex(c => c[0] === mine.c));
+            await window.__RENTAL_NATIVE__.postWorker('/listing', {
+              title: mine.t,
+              category: catIdx,
+              price: mine.p,
+              per: mine.per,
+              deposit: mine.dep || 0,
+              area: mine.a || LOC.area,
+              lat: LOC.lat || 28.6139,
+              lng: LOC.lng || 77.2090,
+              description: mine.desc || '',
+              photos: uploadedUrls
+            });
+          } catch (e) {
+            // Local listing remains visible even if offline
+          }
+        })();
+      }
+    }
+    if (_origDrawPg) _origDrawPg();
+  };
+})();
+</script>
+
 </body>
 </html>

@@ -7,6 +7,7 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_MxBBgNI_H0yNIMJF2U2X5Q_tyccuhEn
 interface CloudApiPlugin {
   postWorker(options: { path: string; body: Record<string, unknown> }): Promise<Record<string, unknown>>;
   nearbyListings(options: { lat: number; lng: number; km: number }): Promise<{ items: unknown[] }>;
+  uploadJpeg(options: { dataUrl: string }): Promise<{ url?: string; key?: string }>;
 }
 
 const CloudApi = registerPlugin<CloudApiPlugin>('CloudApi');
@@ -53,12 +54,36 @@ export async function postToWorker(
   return (await res.json()) as Record<string, unknown>;
 }
 
-export async function uploadImageWithBackup(dataUrl: string): Promise<string> {
-  // 1. Primary: Cloudflare R2 via Worker
+function dataUrlToBlob(dataUrl: string): Blob {
+  const parts = dataUrl.split(',');
+  const bstr = atob(parts[1] || parts[0]);
+  const u8 = new Uint8Array(bstr.length);
+  for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
+  return new Blob([u8], { type: 'image/jpeg' });
+}
+
+export async function uploadImageWithBackup(dataUrl: string, idToken?: string): Promise<string> {
+  // 1. Primary: Cloudflare R2 via Worker (raw Content-Type: image/jpeg bytes)
   try {
-    const res = await postToWorker('/upload', { image: dataUrl });
-    if (typeof res.url === 'string' && res.url) {
-      return res.url;
+    if (Capacitor.isNativePlatform()) {
+      const res = await CloudApi.uploadJpeg({ dataUrl });
+      if (typeof res.url === 'string' && res.url) {
+        return res.url;
+      }
+    } else if (idToken) {
+      const blob = dataUrlToBlob(dataUrl);
+      const res = await fetch(`${WORKER_URL}/upload`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          'Content-Type': 'image/jpeg',
+        },
+        body: blob,
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { url?: string };
+        if (json.url) return json.url;
+      }
     }
   } catch {
     // Fall through to Cloudinary backup
@@ -81,7 +106,7 @@ export async function uploadImageWithBackup(dataUrl: string): Promise<string> {
         if (json.secure_url) return json.secure_url;
       }
     } catch {
-      // Fallback to local compressed dataUrl
+      // Fallback to compressed dataUrl
     }
   }
 
