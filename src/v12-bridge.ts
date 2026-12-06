@@ -14,7 +14,12 @@ import {
   postToWorker,
   uploadImageWithBackup,
 } from './services/cloudApi';
-import { mountLocationMap, updateMapZoom } from './services/mapService';
+import {
+  mountLocationMap,
+  reverseGeocode,
+  searchAreaOSM,
+  updateMapZoom,
+} from './services/mapService';
 import { getCurrentCoords, openWhatsApp, shareItem } from './utils/geo';
 
 interface NativeAuthPlugin {
@@ -67,6 +72,8 @@ export interface RentalNativeBridge {
     onPick?: (c: { lat: number; lng: number }) => void
   ) => void;
   updateMapZoom: (km: number, lat?: number, lng?: number) => void;
+  reverseGeocode: (lat: number, lng: number) => Promise<string>;
+  searchAreaOSM: (query: string) => Promise<Array<{ name: string; lat: number; lng: number }>>;
   openWhatsApp: (phone: string, text?: string) => void;
   shareItem: (title: string, text: string) => Promise<boolean>;
   plans: typeof PREMIUM_PLANS;
@@ -143,6 +150,8 @@ window.__RENTAL_NATIVE__ = {
   logError: logCloudError,
   mountMap: mountLocationMap,
   updateMapZoom,
+  reverseGeocode,
+  searchAreaOSM,
   openWhatsApp,
   shareItem: (title, text) => shareItem(title, text, window.location.href),
   plans: PREMIUM_PLANS,

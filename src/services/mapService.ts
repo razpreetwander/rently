@@ -4,6 +4,60 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 let activeMap: maplibregl.Map | null = null;
 let activeMarker: maplibregl.Marker | null = null;
 
+export async function reverseGeocode(lat: number, lng: number): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=14`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return `${lat.toFixed(3)}, ${lng.toFixed(3)}`;
+    const data = (await res.json()) as {
+      address?: {
+        suburb?: string;
+        neighbourhood?: string;
+        city_district?: string;
+        city?: string;
+        town?: string;
+        village?: string;
+        state?: string;
+      };
+      display_name?: string;
+    };
+    const a = data.address;
+    if (a) {
+      const local = a.suburb || a.neighbourhood || a.city_district || a.town || a.village;
+      const city = a.city || a.state;
+      if (local && city && local !== city) return `${local}, ${city}`;
+      if (local || city) return String(local || city);
+    }
+    if (data.display_name) return data.display_name.split(',').slice(0, 2).join(',').trim();
+  } catch {
+    // Fallback to coords
+  }
+  return `${lat.toFixed(3)}, ${lng.toFixed(3)}`;
+}
+
+export async function searchAreaOSM(
+  query: string
+): Promise<Array<{ name: string; lat: number; lng: number }>> {
+  if (!query.trim()) return [];
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=5&q=${encodeURIComponent(query)}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return [];
+    const arr = (await res.json()) as Array<{ display_name: string; lat: string; lon: string }>;
+    return arr.map((x) => ({
+      name: x.display_name.split(',').slice(0, 2).join(',').trim(),
+      lat: Number(x.lat),
+      lng: Number(x.lon),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export function mountLocationMap(
   container: HTMLElement,
   lat: number,

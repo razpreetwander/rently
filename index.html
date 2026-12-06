@@ -1645,5 +1645,77 @@ draw();if(STACK.length)drawPg();
 })();
 </script>
 
+
+<script>
+(function(){
+  // Enhance PAGES.loc with OpenStreetMap Nominatim search & reverse geocoding
+  const _origDrawPg = window.drawPg;
+  window.drawPg = function() {
+    if (_origDrawPg) _origDrawPg();
+    const s = STACK[STACK.length - 1];
+    if (s && s[0] === 'loc' && window.__RENTAL_NATIVE__) {
+      const mapBox = document.querySelector('#pg-root .map');
+      const initLat = typeof LOC.lat === 'number' ? LOC.lat : 28.6139;
+      const initLng = typeof LOC.lng === 'number' ? LOC.lng : 77.2090;
+      if (mapBox) {
+        mapBox.innerHTML = '<div id="osm-map" style="width:100%;height:220px"></div>';
+        window.__RENTAL_NATIVE__.mountMap(
+          document.getElementById('osm-map'),
+          initLat,
+          initLng,
+          LOC.km,
+          async function(c) {
+            LOC.lat = c.lat;
+            LOC.lng = c.lng;
+            LOC.area = await window.__RENTAL_NATIVE__.reverseGeocode(c.lat, c.lng);
+            toast('Pinned: ' + LOC.area);
+          }
+        );
+      }
+
+      // Add OSM search box above radius slider
+      const pad = document.querySelector('#pg-root .pad');
+      if (pad && !pad.querySelector('#osm-search-box')) {
+        pad.insertAdjacentHTML('afterbegin',
+          '<div id="osm-search-box" style="margin-top:12px">' +
+            '<div style="display:flex;gap:8px">' +
+              '<input class="in" id="osm-q" placeholder="Search city, area (OpenStreetMap)..." style="padding:11px 14px">' +
+              '<button class="chip on" id="osm-go" style="padding:0 16px">Go</button>' +
+            '</div>' +
+            '<div id="osm-res" style="margin-top:6px"></div>' +
+          '</div>'
+        );
+        document.getElementById('osm-go').onclick = async function() {
+          const q = document.getElementById('osm-q').value.trim();
+          const resEl = document.getElementById('osm-res');
+          if (!q) return;
+          resEl.innerHTML = '<small style="color:var(--m)">Searching OpenStreetMap…</small>';
+          const list = await window.__RENTAL_NATIVE__.searchAreaOSM(q);
+          if (!list.length) {
+            resEl.innerHTML = '<small style="color:var(--m)">No area found</small>';
+            return;
+          }
+          resEl.innerHTML = list.map((item, idx) =>
+            '<button class="chip" style="margin:4px 4px 0 0" data-i="' + idx + '">' + item.name + '</button>'
+          ).join('');
+          resEl.querySelectorAll('button').forEach((btn, idx) => {
+            btn.onclick = function() {
+              const picked = list[idx];
+              LOC.lat = picked.lat;
+              LOC.lng = picked.lng;
+              LOC.area = picked.name;
+              window.__RENTAL_NATIVE__.updateMapZoom(LOC.km, picked.lat, picked.lng);
+              resEl.innerHTML = '';
+              toast('Area: ' + picked.name);
+              window.syncFromSupabase();
+            };
+          });
+        };
+      }
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
