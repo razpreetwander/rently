@@ -7,6 +7,13 @@ import {
   purchaseGooglePlaySubscription,
   triggerNativeRewardedAd,
 } from './services/billingAndAds';
+import {
+  fetchNearbyListings,
+  pingSupabase,
+  postToWorker,
+  uploadImageWithBackup,
+} from './services/cloudApi';
+import { mountLocationMap, updateMapZoom } from './services/mapService';
 import { getCurrentCoords, openWhatsApp, shareItem } from './utils/geo';
 
 interface NativeAuthPlugin {
@@ -40,6 +47,17 @@ export interface RentalNativeBridge {
   purchasePlan: (plan: 'monthly' | 'yearly') => Promise<{ success: boolean; provider: string }>;
   purchaseSku: (sku: string) => Promise<{ success: boolean; provider: string }>;
   compressImage: (dataUrl: string, maxBytes?: number) => Promise<string>;
+  uploadImage: (dataUrl: string) => Promise<string>;
+  nearbyListings: (lat: number, lng: number, km: number) => Promise<unknown[]>;
+  postWorker: (path: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  mountMap: (
+    el: HTMLElement,
+    lat: number,
+    lng: number,
+    km: number,
+    onPick?: (c: { lat: number; lng: number }) => void
+  ) => void;
+  updateMapZoom: (km: number, lat?: number, lng?: number) => void;
   openWhatsApp: (phone: string, text?: string) => void;
   shareItem: (title: string, text: string) => Promise<boolean>;
   plans: typeof PREMIUM_PLANS;
@@ -52,6 +70,7 @@ declare global {
 }
 
 initAdMob();
+pingSupabase();
 
 window.__RENTAL_NATIVE__ = {
   googleSignIn: async () => {
@@ -66,7 +85,7 @@ window.__RENTAL_NATIVE__ = {
           };
         }
       } catch {
-        // Fall back to web/demo if google-services.json not yet added
+        // Fall back to web/demo if needed
       }
     }
     const user = await signInWithGoogle();
@@ -105,6 +124,11 @@ window.__RENTAL_NATIVE__ = {
     }
     return dataUrl;
   },
+  uploadImage: uploadImageWithBackup,
+  nearbyListings: fetchNearbyListings,
+  postWorker: postToWorker,
+  mountMap: mountLocationMap,
+  updateMapZoom,
   openWhatsApp,
   shareItem: (title, text) => shareItem(title, text, window.location.href),
   plans: PREMIUM_PLANS,

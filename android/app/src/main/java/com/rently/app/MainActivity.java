@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PlayBillingPlugin.class);
         registerPlugin(AuthPlugin.class);
         registerPlugin(ImageCompressPlugin.class);
+        registerPlugin(ApiPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

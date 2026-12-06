@@ -1244,5 +1244,79 @@ draw();if(STACK.length)drawPg();
 })();
 </script>
 
+
+<script>
+(function(){
+  LOC.lat = LOC.lat || 28.6139;
+  LOC.lng = LOC.lng || 77.2090;
+
+  // 1. Real MapLibre + OpenStreetMap in PAGES.loc
+  const _origDrawPg = window.drawPg;
+  window.drawPg = function() {
+    if (_origDrawPg) _origDrawPg();
+    const s = STACK[STACK.length - 1];
+    if (s && s[0] === 'loc' && window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.mountMap) {
+      const mapBox = document.querySelector('#pg-root .map');
+      if (mapBox) {
+        mapBox.innerHTML = '<div id="osm-map" style="width:100%;height:220px"></div>';
+        window.__RENTAL_NATIVE__.mountMap(
+          document.getElementById('osm-map'),
+          LOC.lat,
+          LOC.lng,
+          LOC.km,
+          function(c) {
+            LOC.lat = c.lat;
+            LOC.lng = c.lng;
+            LOC.area = 'Pinned (' + c.lat.toFixed(3) + ', ' + c.lng.toFixed(3) + ')';
+            toast('Location pinned on map');
+          }
+        );
+      }
+      const kmr = document.getElementById('kmr');
+      if (kmr) {
+        kmr.addEventListener('input', function() {
+          window.__RENTAL_NATIVE__.updateMapZoom(+this.value, LOC.lat, LOC.lng);
+        });
+      }
+    }
+  };
+
+  // 2. Fetch live listings from Supabase nearby_listings RPC
+  window.syncFromSupabase = async function() {
+    if (!window.__RENTAL_NATIVE__ || !window.__RENTAL_NATIVE__.nearbyListings) return;
+    try {
+      const rows = await window.__RENTAL_NATIVE__.nearbyListings(LOC.lat, LOC.lng, Math.max(LOC.km, 25));
+      if (Array.isArray(rows) && rows.length) {
+        const catNames = ['All','Rooms','Electronics','Vehicles','Music','Furniture','Appliances','Tools'];
+        rows.forEach(r => {
+          const id = Number(r.id) || (1000 + Math.floor(Math.random() * 9000));
+          if (!L.some(x => x.id === id)) {
+            L.unshift({
+              id,
+              t: r.title || 'Rental Item',
+              c: catNames[r.category] || r.category_name || 'Rooms',
+              p: Number(r.price) || 500,
+              per: r.per || 'day',
+              dep: Number(r.deposit) || 0,
+              a: r.area || 'Nearby',
+              km: typeof r.distance_km === 'number' ? Number(r.distance_km.toFixed(1)) : 1.5,
+              o: r.owner_name || 'Verified Owner',
+              v: r.verified ? 1 : 0,
+              desc: r.description || '',
+              img: r.photo_url || '',
+              mine: 0
+            });
+          }
+        });
+        draw();
+      }
+    } catch (e) {
+      // Keep local seed items if RPC not populated yet
+    }
+  };
+  setTimeout(window.syncFromSupabase, 1200);
+})();
+</script>
+
 </body>
 </html>
