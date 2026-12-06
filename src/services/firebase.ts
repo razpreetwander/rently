@@ -35,73 +35,43 @@ export interface AuthUser {
   displayName: string;
   email: string;
   photoURL?: string;
-  isDemo: boolean;
 }
-
-const DEMO_USER_KEY = 'rently_demo_auth_user';
 
 export function subscribeToAuth(cb: (user: AuthUser | null) => void): () => void {
-  if (auth) {
-    return onAuthStateChanged(auth, (fbUser: User | null) => {
-      if (!fbUser) {
-        cb(null);
-      } else {
-        cb({
-          uid: fbUser.uid,
-          displayName: fbUser.displayName || 'Rently User',
-          email: fbUser.email || '',
-          photoURL: fbUser.photoURL || undefined,
-          isDemo: false,
-        });
-      }
-    });
-  }
-
-  // Demo mode check
-  try {
-    const raw = localStorage.getItem(DEMO_USER_KEY);
-    cb(raw ? (JSON.parse(raw) as AuthUser) : null);
-  } catch {
+  if (!auth) {
     cb(null);
+    return () => {};
   }
-  return () => {};
+  return onAuthStateChanged(auth, (fbUser: User | null) => {
+    if (!fbUser) {
+      cb(null);
+    } else {
+      cb({
+        uid: fbUser.uid,
+        displayName: fbUser.displayName || 'Rental User',
+        email: fbUser.email || '',
+        photoURL: fbUser.photoURL || undefined,
+      });
+    }
+  });
 }
 
-export async function signInWithGoogle(demoEmail?: string): Promise<AuthUser> {
-  if (auth) {
-    const provider = new GoogleAuthProvider();
-    const res = await signInWithPopup(auth, provider);
-    return {
-      uid: res.user.uid,
-      displayName: res.user.displayName || 'Rently User',
-      email: res.user.email || '',
-      photoURL: res.user.photoURL || undefined,
-      isDemo: false,
-    };
+export async function signInWithGoogle(): Promise<AuthUser> {
+  if (!auth) {
+    throw new Error('Firebase Web Auth not configured');
   }
-
-  // Demo Google Sign-In
-  const cleanEmail = (demoEmail || 'rahul.sharma@gmail.com').trim();
-  const namePart = cleanEmail.split('@')[0].replace(/[._]/g, ' ');
-  const displayName = namePart
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => w[0].toUpperCase() + w.slice(1))
-    .join(' ');
-
-  const demoUser: AuthUser = {
-    uid: 'demo-' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
-    displayName: displayName || 'Rently User',
-    email: cleanEmail,
-    isDemo: true,
+  const provider = new GoogleAuthProvider();
+  const res = await signInWithPopup(auth, provider);
+  return {
+    uid: res.user.uid,
+    displayName: res.user.displayName || 'Rental User',
+    email: res.user.email || '',
+    photoURL: res.user.photoURL || undefined,
   };
-  localStorage.setItem(DEMO_USER_KEY, JSON.stringify(demoUser));
-  return demoUser;
 }
 
 export async function logoutUser(): Promise<void> {
   if (auth) {
     await signOut(auth);
   }
-  localStorage.removeItem(DEMO_USER_KEY);
 }

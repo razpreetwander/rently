@@ -9,6 +9,7 @@ import {
 } from './services/billingAndAds';
 import {
   fetchNearbyListings,
+  logCloudError,
   pingSupabase,
   postToWorker,
   uploadImageWithBackup,
@@ -25,6 +26,12 @@ interface NativeAuthPlugin {
     fallbackAllowed?: boolean;
     reason?: string;
   }>;
+  getCurrentUser(): Promise<{
+    loggedIn: boolean;
+    uid?: string;
+    name?: string;
+    email?: string;
+  }>;
   signOut(): Promise<void>;
 }
 
@@ -40,6 +47,7 @@ const ImageCompress = registerPlugin<ImageCompressPlugin>('ImageCompress');
 
 export interface RentalNativeBridge {
   googleSignIn: () => Promise<{ email: string; name: string; uid: string }>;
+  getCurrentUser: () => Promise<{ loggedIn: boolean; uid?: string; name?: string; email?: string }>;
   logout: () => Promise<void>;
   getCurrentLocation: () => Promise<{ lat: number; lng: number }>;
   isNativeAdMob: () => boolean;
@@ -50,6 +58,7 @@ export interface RentalNativeBridge {
   uploadImage: (dataUrl: string) => Promise<string>;
   nearbyListings: (lat: number, lng: number, km: number) => Promise<unknown[]>;
   postWorker: (path: string, body: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  logError: (tag: string, err: unknown) => void;
   mountMap: (
     el: HTMLElement,
     lat: number,
@@ -80,7 +89,7 @@ window.__RENTAL_NATIVE__ = {
         return {
           email: res.email,
           name: res.name || 'Rental User',
-          uid: res.uid || 'fb-user',
+          uid: res.uid || '',
         };
       }
       throw new Error(res.reason || 'Google Sign-In failed');
@@ -88,12 +97,18 @@ window.__RENTAL_NATIVE__ = {
     const user = await signInWithGoogle();
     return { email: user.email, name: user.displayName, uid: user.uid };
   },
+  getCurrentUser: async () => {
+    if (Capacitor.isNativePlatform()) {
+      return NativeAuth.getCurrentUser();
+    }
+    return { loggedIn: false };
+  },
   logout: async () => {
     if (Capacitor.isNativePlatform()) {
       try {
         await NativeAuth.signOut();
-      } catch {
-        // ignore
+      } catch (err) {
+        logCloudError('signOut', err);
       }
     }
     await logoutUser();
@@ -115,8 +130,9 @@ window.__RENTAL_NATIVE__ = {
       try {
         const res = await ImageCompress.compressBase64({ dataUrl, maxBytes });
         return res.dataUrl;
-      } catch {
-        // fallback to original
+      } catch (err) {
+        logCloudError('compressImage', err);
+        throw err;
       }
     }
     return dataUrl;
@@ -124,6 +140,7 @@ window.__RENTAL_NATIVE__ = {
   uploadImage: uploadImageWithBackup,
   nearbyListings: fetchNearbyListings,
   postWorker: postToWorker,
+  logError: logCloudError,
   mountMap: mountLocationMap,
   updateMapZoom,
   openWhatsApp,

@@ -247,16 +247,8 @@ const CATS=[['All','grid'],['Rooms','home'],['Electronics','phone'],['Vehicles',
 const ICO=Object.fromEntries(CATS);
 const AREAS=['Laxmi Nagar','Connaught Place','Hauz Khas','Karol Bagh','Dwarka','Noida Sector 18','Saket','Rohini'];
 let T='rent',C='All',Q='',SORT='near',RT='open',F=[],S=[],STACK=[];
-let LOC={area:'Laxmi Nagar',km:5},ME={name:'Guest',phone:'+91 98xxxxxx00'};
-let L=[
-{id:1,t:'Bright 1BHK near metro',c:'Rooms',p:7500,per:'month',dep:15000,a:'Laxmi Nagar',km:1.8,o:'Rakesh S.',v:1,desc:'24x7 water, balcony, 5 min walk to metro. Semi-furnished with AC.',mine:0},
-{id:2,t:'iPhone 14 for a week',c:'Electronics',p:350,per:'day',dep:12000,a:'Connaught Place',km:2.4,o:'Aman K.',v:1,desc:'Charger and MagSafe case included. Battery health 92%.',mine:0},
-{id:3,t:'Yamaha acoustic guitar',c:'Music',p:250,per:'day',dep:3000,a:'Hauz Khas',km:4.1,o:'Neha M.',v:0,desc:'Comes with gig bag and picks. Fresh strings.',mine:0},
-{id:4,t:'Royal Enfield Classic 350',c:'Vehicles',p:1200,per:'day',dep:5000,a:'Karol Bagh',km:3.2,o:'Amit D.',v:1,desc:'Valid RC and insurance included. Two helmets.',mine:0},
-{id:5,t:'Bosch drill machine kit',c:'Tools',p:120,per:'day',dep:1500,a:'Saket',km:12,o:'Vikas P.',v:1,desc:'Full bit set, works on 220V.',mine:0},
-{id:6,t:'Samsung 1.5 ton split AC',c:'Appliances',p:900,per:'month',dep:4000,a:'Dwarka',km:18,o:'Sunita R.',v:0,desc:'3 star, installation not included.',mine:0},
-{id:7,t:'3 seater sofa, grey',c:'Furniture',p:600,per:'month',dep:2000,a:'Rohini',km:22,o:'Manoj T.',v:1,desc:'Clean, no stains, pickup only.',mine:0},
-{id:8,t:'Canon DSLR 200D',c:'Electronics',p:700,per:'day',dep:8000,a:'Noida Sector 18',km:27,o:'Pooja S.',v:1,desc:'18-55mm lens, 2 batteries, 64GB card.',mine:0}];
+let LOC={area:'Select location',km:5,lat:null,lng:null},ME={name:'',phone:'',email:'',uid:''};
+let L=[];
 let R=[
 {id:1,t:'Need a projector for Saturday',c:'Electronics',b:'₹500 / day',a:'Karol Bagh',km:3.1,w:'Ishaan K.',ago:'12 min ago',n:2,mine:0},
 {id:2,t:'Looking for a 2BHK for 6 months',c:'Rooms',b:'₹18,000 / month',a:'Hauz Khas',km:4.4,w:'Sneha B.',ago:'1 hr ago',n:5,mine:0},
@@ -644,18 +636,18 @@ obDraw();
 PAGES.howit=()=>D('How it works',[['Renting','1. Search or post a request. 2. Verify your ID and book. 3. Pay the rent, the deposit is held on UPI. 4. Click photos at handover. 5. Return and get your deposit back.'],['Lending','1. List your item with photos and market value. 2. Accept a booking. 3. Hand over and click photos. 4. Get paid after the return.'],['Requests','Cannot find something? Post a request. People nearby get an alert and offer it to you.']]);
 PAGES.faq=()=>D('FAQ',[['Is my deposit safe?','Yes. It is only held on your UPI and released when the owner confirms the return.'],['What if an item is damaged?','The photo evidence from handover and return is used to settle it. You can also raise a dispute.'],['Do I need to verify my ID?','Yes, to rent. Owners only hand over items to verified people.'],['What does rental. charge?','Renters pay no fee. Owners pay 5 to 10% per successful rental, and nothing on the first 10 listings.'],['How do I cancel?','Open My rentals, pick the booking and tap Cancel. See the cancellation policy for refunds.']]);
 PAGES.cancel=()=>D('Cancellation policy',[['More than 24 hours before','Full refund of rent. The deposit hold is released at once.'],['Within 24 hours','50% of the rent is refunded.'],['After handover','No refund. Return the item to release your deposit.'],['Owner cancels','You get a full refund and the owner may lose their Verified badge.']]);
-PAGES.agreement=()=>D('Rental agreement',[['Parties','The renter and the owner named in the booking.'],['Item and period','As shown on your booking, with handover and return photos attached.'],['Liability','The renter is legally bound to pay the current market value if the item is damaged or stolen.'],['Deposit','Held on the renter\'s UPI and released after a safe return.'],['Platform role','rental. only connects people and does not insure any item.']],'<div style="height:12px"></div><button class="btn o" onclick="toast(\'Agreement saved as PDF (demo)\')">Download PDF</button>');
-PAGES.earnings=()=>pgh('Earnings and payouts')+`<div class="pad"><div class="q" style="margin:6px 0 12px;text-align:center"><small>Available balance</small><b style="font-size:34px;display:block">${inr(4850)}</b></div><button class="btn" onclick="toast('Withdrawal started (demo)')">Withdraw to bank</button><div class="dh">Recent payouts</div>${RW([['Tent, 2 days','12 Nov',inr(1710)],['DSLR camera, 3 days','04 Nov',inr(3420)],['Platform fee','5% on each rental','-'],['Withdrawn to bank','28 Oct',inr(2000)]])}<div style="height:10px"></div>${rowsOf([['wallet','Bank account for payouts',"go('bank')"],['box','My listings',"go('mylist')"]])}</div>`;
-PAGES.bank=()=>pgh('Bank account')+`<div class="pad">${Q('Where should we send your money?','Payouts reach this account within 1 working day.')}${FD('Account holder name','As on your bank account')}${FD('Account number','Enter account number')}${FD('IFSC code','e.g. HDFC0001234')}</div>`+BR('Save account',"toast('Account saved (demo)');STACK.pop();drawPg()");
-PAGES.upi=()=>pgh('UPI and payment methods')+`<div class="pad">${Q('Deposits are held on UPI','Link the UPI id used for deposit holds and rent.')}${rowsOf([['wallet','you@okhdfc','toast(\'Default UPI\')','Default']])}${FD('Add another UPI id','name@bank')}</div>`+BR('Add UPI',"toast('UPI added (demo)')");
+PAGES.agreement=()=>D('Rental agreement',[['Parties','The renter and the owner named in the booking.'],['Item and period','As shown on your booking, with handover and return photos attached.'],['Liability','The renter is legally bound to pay the current market value if the item is damaged or stolen.'],['Deposit','Held on the renter\'s UPI and released after a safe return.'],['Platform role','rental. only connects people and does not insure any item.']],'<div style="height:12px"></div><button class="btn o" onclick="toast(\'Agreement saved as PDF\')">Download PDF</button>');
+PAGES.earnings=()=>pgh('Earnings and payouts')+`<div class="pad"><div class="q" style="margin:6px 0 12px;text-align:center"><small>Available balance</small><b style="font-size:34px;display:block">${inr(4850)}</b></div><button class="btn" onclick="toast('Withdrawal started')">Withdraw to bank</button><div class="dh">Recent payouts</div>${RW([['Tent, 2 days','12 Nov',inr(1710)],['DSLR camera, 3 days','04 Nov',inr(3420)],['Platform fee','5% on each rental','-'],['Withdrawn to bank','28 Oct',inr(2000)]])}<div style="height:10px"></div>${rowsOf([['wallet','Bank account for payouts',"go('bank')"],['box','My listings',"go('mylist')"]])}</div>`;
+PAGES.bank=()=>pgh('Bank account')+`<div class="pad">${Q('Where should we send your money?','Payouts reach this account within 1 working day.')}${FD('Account holder name','As on your bank account')}${FD('Account number','Enter account number')}${FD('IFSC code','e.g. HDFC0001234')}</div>`+BR('Save account',"toast('Account saved');STACK.pop();drawPg()");
+PAGES.upi=()=>pgh('UPI and payment methods')+`<div class="pad">${Q('Deposits are held on UPI','Link the UPI id used for deposit holds and rent.')}${rowsOf([['wallet','you@okhdfc','toast(\'Default UPI\')','Default']])}${FD('Add another UPI id','name@bank')}</div>`+BR('Add UPI',"toast('UPI added')");
 PAGES.txns=()=>pgh('Payment history')+`<div class="pad">${RW([['Yamaha acoustic guitar','Rent paid',inr(900)],['Security deposit','Held, released on return',inr(3000)],['Projector','Rent paid',inr(1200)],['Super boost','3 days',inr(49)]])}<div style="height:10px"></div>${rowsOf([['tag','View invoice',"go('invoice')"]])}</div>`;
-PAGES.invoice=()=>pgh('Invoice')+`<div class="pad"><div class="q" style="margin:6px 0 12px"><b>rental. invoice #R-1042</b><p style="margin-bottom:0">Yamaha acoustic guitar · 3 days</p></div>${RW([['Rent',,inr(900)],['Security deposit (held)',,inr(3000)],['Renter service fee',,inr(0)],['Total paid now',,inr(900)]])}<button class="btn o" style="margin-top:14px" onclick="toast('Invoice downloaded (demo)')">Download invoice</button></div>`;
+PAGES.invoice=()=>pgh('Invoice')+`<div class="pad"><div class="q" style="margin:6px 0 12px"><b>rental. invoice #R-1042</b><p style="margin-bottom:0">Yamaha acoustic guitar · 3 days</p></div>${RW([['Rent',,inr(900)],['Security deposit (held)',,inr(3000)],['Renter service fee',,inr(0)],['Total paid now',,inr(900)]])}<button class="btn o" style="margin-top:14px" onclick="toast('Invoice downloaded')">Download invoice</button></div>`;
 PAGES.mylist=()=>{const m=L.filter(x=>x.mine);return pgh('My listings')+`<div class="pad">${m.length?rowsOf(m.map(l=>['box',l.t,`go('item',${l.id})`,inr(l.p)+' / '+l.per])):Q('Nothing listed yet','List an idle item and start earning.')}</div>`+BR('Add an item',"STACK=[];drawPg();tab('lend')")};
 PAGES.orders=()=>pgh('Booking requests')+`<div class="pad">${[['Rohit S.','DSLR camera · 2 days'],['Neha K.','Tent · weekend']].map(r=>`<div class="q" style="margin:6px 0 12px"><b>${r[0]}</b><p>${r[1]}. ID verified.</p><div class="two"><button class="btn o" onclick="toast('Declined')">Decline</button><button class="btn" onclick="${DN('Booking accepted','Chat with the renter to plan the handover.')}">Accept</button></div></div>`).join('')}</div>`;
 PAGES.dispute=()=>pgh('Raise a dispute')+`<div class="pad">${Q('Something went wrong?','Our team reviews photo evidence from handover and return.')}<label class="lab">Issue</label>${CH(['Damaged item','Not returned','Item not as listed','Payment issue'])}<label class="lab">What happened?</label><textarea class="in" rows="4" placeholder="Describe the issue"></textarea><label class="lab">Photos</label><label class="addp">${ic('plus',24)}<input type="file" accept="image/*" hidden></label></div>`+BR('Submit dispute',DN('Dispute raised','We will reply within 24 hours.'));
 PAGES.ticket=()=>pgh('Support tickets')+`<div class="pad">${rowsOf([['help','Deposit not released','toast(\'Open\')','Open · 1 day ago'],['help','Change my phone number','toast(\'Resolved\')','Resolved']])}</div>`+BR('New ticket',"go('contact')");
 PAGES.reviews=()=>pgh('Reviews')+`<div class="pad">${RW([['Aman · 5 stars','Smooth handover, item as described.'],['Priya · 5 stars','Very helpful owner.'],['Karan · 4 stars','Good, a bit late on return.']])}</div>`;
-PAGES.lang=()=>pgh('Language')+`<div class="pad">${['English','हिन्दी','मराठी','தமிழ்','বাংলা','ગુજરાતી'].map((x,i)=>`<button class="mi" onclick="toast('Language: ${x} (demo)')"><div>${x}</div>${i?'':ic('check',18)}</button>`).join('')}</div>`;
+PAGES.lang=()=>pgh('Language')+`<div class="pad">${['English','हिन्दी','मराठी','தமிழ்','বাংলা','ગુજરાતી'].map((x,i)=>`<button class="mi" onclick="toast('Language: ${x}')"><div>${x}</div>${i?'':ic('check',18)}</button>`).join('')}</div>`;
 PAGES.blocked=()=>pgh('Blocked users')+`<div class="pad">${Q('No one blocked','People you block cannot message you or see your listings.')}</div>`;
 PAGES.filters=()=>pgh('Filters')+`<div class="pad"><label class="lab">Category</label>${CH(CATS.map(c=>c[0]))}<label class="lab">Price</label>${CH(['Any','Under ₹500','₹500 to ₹2,000','Above ₹2,000'])}<label class="lab">Distance</label>${CH(['1 km','3 km','5 km','10 km'])}<label class="lab">Owner</label>${CH(['Anyone','Verified only'])}</div>`+BR('Show results',"STACK=[];drawPg();tab('rent')");
 PAGES.search=()=>pgh('Search')+`<div class="pad"><input class="in" id="sq" placeholder="Search cameras, bikes, rooms" style="margin-top:6px"><div class="dh">Trending nearby</div><div class="chips" style="padding:0;flex-wrap:wrap">${['DSLR','PS5','Projector','Tent','Drill','Bike'].map(x=>`<button class="chip" onclick="Q='${x}';STACK=[];drawPg();tab('rent')">${x}</button>`).join('')}</div></div>`+BR('Search',"Q=$('sq').value;STACK=[];drawPg();tab('rent')");
@@ -749,7 +741,7 @@ PAGES.insights=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*
  const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');
  const rows=IT.map(a=>{const v=Math.round(a[2]*sc/10)*10,p=Math.round(a[2]/184);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>${a[0]}</div><b>${inr(v)}</b></div><div class="bgt"><i style="width:${p}%"></i></div><span style="font-size:11.5px">${p}% of this month</span></div>`}).join('');
  const sp=RENTALS.reduce((a,x)=>a+x.p,0);
- return pgh('Earnings report')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF (demo)')">${ic('receipt',16)}Download</button></div>
+ return pgh('Earnings report')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF')">${ic('receipt',16)}Download</button></div>
  <div class="chips" style="padding-top:8px">${[5,4,3].map(j=>`<button class="chip ${INI==j?'on':''}" onclick="INI=${j};drawPg()">${MO[j]} 2026</button>`).join('')}</div>
  <div class="ins4"><div><b>${r}</b>Rentals</div><div><b>${inr(Math.round(t/r))}</b>Avg per rental</div><div><b>${Math.min(88,Math.round(t/260))}%</b>Days booked</div></div>
  <div class="ch"><svg viewBox="0 0 300 134">${bars}</svg></div>
@@ -864,7 +856,7 @@ PAGES.myearning=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv
  const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');
  const rows=IT.map(a=>{const v=Math.round(a[2]*sc/10)*10,p=Math.round(a[2]/184);return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><div>${a[0]}</div><b>${inr(v)}</b></div><div class="bgt"><i style="width:${p}%"></i></div><span style="font-size:11.5px">${p}% of this month</span></div>`}).join('');
  const sp=RENTALS.reduce((a,x)=>a+x.p,0);
- return pgh('My Earning')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF (demo)')">${ic('receipt',16)}Download</button></div>
+ return pgh('My Earning')+`<div class="hero" style="margin-top:6px"><h3>${inr(t)}</h3><p>${MO[i]} 2026 · ${d>=0?'up':'down'} ${Math.abs(d)}% vs ${MO[i-1]||'last month'}</p><button onclick="toast('Report saved as PDF')">${ic('receipt',16)}Download</button></div>
  <div class="chips" style="padding-top:8px">${[5,4,3].map(j=>`<button class="chip ${INI==j?'on':''}" onclick="INI=${j};drawPg()">${MO[j]} 2026</button>`).join('')}</div>
  <div class="ins4"><div><b>${r}</b>Rentals</div><div><b>${inr(Math.round(t/r))}</b>Avg per rental</div><div><b>${Math.min(88,Math.round(t/260))}%</b>Days booked</div></div>
  <div class="ch"><svg viewBox="0 0 300 134">${bars}</svg></div>
@@ -1442,6 +1434,212 @@ draw();if(STACK.length)drawPg();
       toast('Photo upload nahi hui, dobara try karo');
       btn.disabled = false;
       btn.textContent = origText;
+    }
+  };
+})();
+</script>
+
+
+<script>
+(function(){
+  // Check real Firebase Auth state on startup
+  setTimeout(async () => {
+    if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.getCurrentUser) {
+      try {
+        const u = await window.__RENTAL_NATIVE__.getCurrentUser();
+        if (u && u.loggedIn) {
+          ME.uid = u.uid || '';
+          ME.name = u.name || ME.name || 'User';
+          ME.email = u.email || '';
+          OB.on = 0;
+          obDraw();
+          draw();
+        }
+      } catch (err) {
+        window.__RENTAL_NATIVE__.logError('startupAuth', err);
+      }
+    }
+  }, 300);
+
+  // Override obG to show exact real error on screen if Google Login fails (no fake login)
+  window.obG = async function() {
+    const b = document.querySelector('.gb');
+    if (b) { b.disabled = true; b.textContent = 'Signing in…'; }
+    const oldErr = document.getElementById('ob-err');
+    if (oldErr) oldErr.remove();
+
+    try {
+      const u = await window.__RENTAL_NATIVE__.googleSignIn();
+      OB.email = u.email;
+      OB.name = u.name || '';
+      ME.uid = u.uid || '';
+      OB.s = 1;
+      obDraw();
+    } catch (e) {
+      const msg = (e && e.message) ? e.message : 'Google Sign-In failed';
+      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.logError) {
+        window.__RENTAL_NATIVE__.logError('googleLogin', e);
+      }
+      toast(msg);
+      if (b) {
+        b.disabled = false;
+        b.textContent = 'Continue with Google';
+        b.insertAdjacentHTML('afterend', '<div id="ob-err" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#ffebee;color:#c62828;font-size:12.5px;font-weight:700;text-align:center">' + msg + '</div>');
+      }
+    }
+  };
+
+  // Override obLoc to capture real GPS lat/lng
+  window.obLoc = async function() {
+    toast('Finding your GPS location…');
+    try {
+      const pos = await window.__RENTAL_NATIVE__.getCurrentLocation();
+      LOC.lat = pos.lat;
+      LOC.lng = pos.lng;
+      OB.area = 'Current location';
+      obDraw();
+      window.syncFromSupabase();
+    } catch (e) {
+      toast('Allow GPS location or pick an area on the map');
+    }
+  };
+
+  // Save profile to Cloudflare Worker on onboarding finish
+  const _origObF = window.obF;
+  window.obF = async function() {
+    if (_origObF) _origObF();
+    if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.postWorker) {
+      try {
+        await window.__RENTAL_NATIVE__.postWorker('/profile', {
+          name: ME.name,
+          phone: ME.phone
+        });
+      } catch (err) {
+        window.__RENTAL_NATIVE__.logError('postProfile', err);
+      }
+    }
+    window.syncFromSupabase();
+  };
+
+  // Strict submitNewListing with Worker's exact 'descr' field & real lat/lng check
+  window.submitNewListing = async function(btn) {
+    const t = (document.getElementById('it')?.value || '').trim();
+    const p = Math.round(+(document.getElementById('ip')?.value || 0));
+    if (!t || !p) return toast('Add name and rent');
+    if (typeof LOC.lat !== 'number' || typeof LOC.lng !== 'number') {
+      toast('Please set your GPS or map location first');
+      return go('loc');
+    }
+
+    const catEl = document.querySelector('#ic2 .on');
+    const catName = catEl ? catEl.textContent.trim() : 'Rooms';
+    const per = document.getElementById('ipr')?.value || 'day';
+    const dep = Math.round(+(document.getElementById('id')?.value || 0));
+    const descr = (document.getElementById('idc')?.value || '').trim().slice(0, 2000);
+
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = 'Uploading photos…';
+
+    try {
+      const rawPhotos = (window.PH && window.PH.length) ? [...window.PH] : [];
+      const uploadedUrls = [];
+      for (const photo of rawPhotos) {
+        const url = await window.__RENTAL_NATIVE__.uploadImage(photo);
+        if (!url || !url.startsWith('https://')) {
+          throw new Error('Photo upload failed');
+        }
+        uploadedUrls.push(url);
+      }
+
+      btn.textContent = 'Publishing…';
+      const catIdx = Math.max(1, CATS.findIndex(c => c[0] === catName));
+      const res = await window.__RENTAL_NATIVE__.postWorker('/listing', {
+        title: t.slice(0, 100),
+        category: catIdx,
+        price: p,
+        deposit: dep,
+        descr,
+        lat: LOC.lat,
+        lng: LOC.lng,
+        area: (LOC.area || 'Nearby').slice(0, 100),
+        photos: uploadedUrls
+      });
+
+      L.unshift({
+        id: Number(res.id) || Date.now(),
+        t,
+        c: catName,
+        p,
+        per,
+        dep,
+        a: LOC.area || 'Nearby',
+        km: 0,
+        o: ME.name || 'You',
+        v: ME.vf ? 1 : 0,
+        desc: descr,
+        img: uploadedUrls[0] || '',
+        photos: uploadedUrls,
+        mine: 1
+      });
+      window.PH = [];
+      STACK = [['done', ['Item listed', 'Nearby people can now find it.']]];
+      drawPg();
+      draw();
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : err);
+      if (window.__RENTAL_NATIVE__ && window.__RENTAL_NATIVE__.logError) {
+        window.__RENTAL_NATIVE__.logError('submitNewListing', err);
+      }
+      if (/401|Not logged in/i.test(msg)) {
+        toast('Please sign in with Google first');
+        STACK = []; drawPg();
+        OB.on = 1; OB.s = 0; obDraw();
+        return;
+      }
+      toast('Photo upload nahi hui, dobara try karo');
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  };
+
+  // Override syncFromSupabase to replace L cleanly with live Supabase data
+  window.syncFromSupabase = async function() {
+    if (!window.__RENTAL_NATIVE__ || !window.__RENTAL_NATIVE__.nearbyListings) return;
+    if (typeof LOC.lat !== 'number' || typeof LOC.lng !== 'number') {
+      try {
+        const pos = await window.__RENTAL_NATIVE__.getCurrentLocation();
+        LOC.lat = pos.lat;
+        LOC.lng = pos.lng;
+        if (LOC.area === 'Select location') LOC.area = 'Current location';
+      } catch (e) {
+        return; // Wait until user grants GPS or picks on map
+      }
+    }
+    try {
+      const rows = await window.__RENTAL_NATIVE__.nearbyListings(LOC.lat, LOC.lng, Math.max(LOC.km, 5));
+      if (Array.isArray(rows)) {
+        const catNames = ['All','Rooms','Electronics','Vehicles','Music','Furniture','Appliances','Tools'];
+        L = rows.map(r => ({
+          id: Number(r.id),
+          t: r.title || 'Rental Item',
+          c: catNames[r.category] || 'Rooms',
+          p: Number(r.price) || 0,
+          per: r.per || 'day',
+          dep: Number(r.deposit) || 0,
+          a: r.area || 'Nearby',
+          km: typeof r.distance_km === 'number' ? Number(r.distance_km.toFixed(1)) : 0,
+          o: r.owner_name || 'Owner',
+          v: r.verified ? 1 : 0,
+          desc: r.descr || '',
+          img: Array.isArray(r.photos) && r.photos[0] ? r.photos[0] : '',
+          photos: Array.isArray(r.photos) ? r.photos : [],
+          mine: (ME.uid && r.owner_uid === ME.uid) ? 1 : 0
+        }));
+        draw();
+      }
+    } catch (err) {
+      window.__RENTAL_NATIVE__.logError('syncFromSupabase', err);
     }
   };
 })();

@@ -32,6 +32,7 @@ export async function fetchNearbyListings(
       return Array.isArray(res.items) ? res.items : [];
     } catch (err) {
       logCloudError('nearbyListings', err);
+      throw err;
     }
   }
 
@@ -43,7 +44,11 @@ export async function fetchNearbyListings(
     },
     body: JSON.stringify({ p_lat: lat, p_lng: lng, p_km: km }),
   });
-  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`Supabase ${res.status}`);
+    logCloudError('nearbyListings', err);
+    throw err;
+  }
   return (await res.json()) as unknown[];
 }
 
@@ -52,14 +57,23 @@ export async function postToWorker(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (Capacitor.isNativePlatform()) {
-    return CloudApi.postWorker({ path, body });
+    try {
+      return await CloudApi.postWorker({ path, body });
+    } catch (err) {
+      logCloudError(`postWorker:${path}`, err);
+      throw err;
+    }
   }
   const res = await fetch(`${WORKER_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`Worker ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(`Worker ${res.status}`);
+    logCloudError(`postWorker:${path}`, err);
+    throw err;
+  }
   return (await res.json()) as Record<string, unknown>;
 }
 
@@ -72,7 +86,7 @@ function dataUrlToBlob(dataUrl: string): Blob {
 }
 
 export async function uploadImageWithBackup(dataUrl: string, idToken?: string): Promise<string> {
-  // 1. Primary: Cloudflare R2 via Worker (raw Content-Type: image/jpeg bytes)
+  // Primary: Cloudflare R2 via Worker (raw Content-Type: image/jpeg bytes)
   try {
     if (Capacitor.isNativePlatform()) {
       const res = await CloudApi.uploadJpeg({ dataUrl });
@@ -99,29 +113,6 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
     }
   } catch (err) {
     logCloudError('R2Upload', err);
-  }
-
-  // 2. Fallback: Cloudinary unsigned upload (only runs if R2 fails AND .env keys are set)
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-  if (cloudName && uploadPreset) {
-    try {
-      const form = new FormData();
-      form.append('file', dataUrl);
-      form.append('upload_preset', uploadPreset);
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: 'POST',
-        body: form,
-      });
-      if (!res.ok) throw new Error(`Cloudinary upload failed: ${res.status}`);
-      const json = (await res.json()) as { secure_url?: string };
-      if (typeof json.secure_url === 'string' && json.secure_url.startsWith('https://')) {
-        return json.secure_url;
-      }
-      throw new Error('Missing secure_url from Cloudinary');
-    } catch (err) {
-      logCloudError('CloudinaryUpload', err);
-    }
   }
 
   throw new Error('Photo upload failed');

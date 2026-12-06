@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDownCircle, ArrowUpCircle, MapPin, ShieldCheck } from 'lucide-react';
-import { signInWithGoogle, isFirebaseConfigured, type AuthUser } from '../services/firebase';
+import { signInWithGoogle, type AuthUser } from '../services/firebase';
 import { getCurrentCoords, DEFAULT_COORDS } from '../utils/geo';
 import type { PrimaryIntent, UserProfile } from '../types';
 
@@ -18,7 +18,6 @@ export function AuthOnboarding({
   onToast,
 }: AuthOnboardingProps) {
   const [loading, setLoading] = useState(false);
-  const [demoEmail, setDemoEmail] = useState('rahul.sharma@gmail.com');
 
   const [name, setName] = useState(authUser?.displayName || '');
   const [phone, setPhone] = useState('');
@@ -29,7 +28,7 @@ export function AuthOnboarding({
   const handleGoogleLogin = async () => {
     setLoading(true);
     try {
-      const user = await signInWithGoogle(demoEmail);
+      const user = await signInWithGoogle();
       setName(user.displayName);
       onAuthSuccess(user);
     } catch (err) {
@@ -95,19 +94,6 @@ export function AuthOnboarding({
               </span>
             </div>
           </div>
-
-          {!isFirebaseConfigured && (
-            <div style={{ marginTop: 14 }}>
-              <label className="fld">Demo Google Email (Firebase keys not set)</label>
-              <input
-                className="inp"
-                type="email"
-                value={demoEmail}
-                onChange={(e) => setDemoEmail(e.target.value)}
-                placeholder="you@gmail.com"
-              />
-            </div>
-          )}
 
           <button className="btn" onClick={handleGoogleLogin} disabled={loading}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

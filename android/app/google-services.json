@@ -12,7 +12,20 @@
           "package_name": "com.rently.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "330888040131-8tiqvfe4dk3b8da4s7buvbvj2g8r8t1n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rently.app",
+            "certificate_hash": "1075ecc9d88d9b2f8bbb0e006c812d753cdac1e5"
+          }
+        },
+        {
+          "client_id": "330888040131-tcfc5qs8q1k1agnoh4rh0sha0o9t4faf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCn3VC40b1DpSlbSYXnZEFeUku_jAm7uZI"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "330888040131-h4pfue01r19cn8d6ro1hdbnufplii6uf.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
