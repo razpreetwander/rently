@@ -188,6 +188,7 @@ html.dk .strip{background:linear-gradient(135deg,#2e2810,#4a3d10)}html.dk .strip
 .ck .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--l);display:grid;place-items:center;flex:none;color:#111}.ck.on{border-color:var(--y);background:var(--yl)}.ck.on .bx{background:var(--y);border-color:var(--y)}.ck u{color:var(--k)}
 .rl{list-style:none;padding:0;margin:14px 0 4px}.rl li{display:flex;gap:10px;font-size:13.5px;font-weight:600;color:var(--m);line-height:1.45;padding:7px 0}.rl .ic{color:var(--k);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.sdrv,.cru,.sbig .sc,.obh .dv{animation:none!important}}
+.q .bd{position:static!important;animation:none!important;display:inline-block!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 </head>
@@ -249,13 +250,9 @@ const AREAS=['Laxmi Nagar','Connaught Place','Hauz Khas','Karol Bagh','Dwarka','
 let T='rent',C='All',Q='',SORT='near',RT='open',F=[],S=[],STACK=[];
 let LOC={area:'Select location',km:5,lat:null,lng:null},ME={name:'',phone:'',email:'',uid:''};
 let L=[];
-let R=[
-{id:1,t:'Need a projector for Saturday',c:'Electronics',b:'₹500 / day',a:'Karol Bagh',km:3.1,w:'Ishaan K.',ago:'12 min ago',n:2,mine:0},
-{id:2,t:'Looking for a 2BHK for 6 months',c:'Rooms',b:'₹18,000 / month',a:'Hauz Khas',km:4.4,w:'Sneha B.',ago:'1 hr ago',n:5,mine:0},
-{id:3,t:'Ladder, 10 ft, for 2 days',c:'Tools',b:'₹200 / day',a:'Laxmi Nagar',km:0.9,w:'Dev P.',ago:'3 hr ago',n:0,mine:0},
-{id:4,t:'Bike for weekend trip to Rishikesh',c:'Vehicles',b:'₹1,000 / day',a:'Saket',km:11,w:'Tanya G.',ago:'5 hr ago',n:3,mine:0}];
-let QRY=[{id:1,t:'Bright 1BHK near metro',w:'Priya T.',m:'Is this available from Monday?',d:'3 months',s:0}];
-let RENTALS=[{t:'Yamaha acoustic guitar',s:'Active',d:'Due in 2 days',p:750}, {t:'Bosch drill machine kit',s:'Returned',d:'12 Nov',p:240}];
+let R=[];
+let QRY=[];
+let RENTALS=[];
 let TG={push:1,msgs:1,offers:0,matches:1,sound:1,loc:1};
 
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2200)}
@@ -735,7 +732,7 @@ function fix(){
  document.querySelectorAll('.rdf:not([data-s]),.band .skw:not([data-s])').forEach(e=>{e.dataset.s=1;e.insertAdjacentHTML('beforeend',`<div class="scn">${scene}</div>`);if(e.classList.contains('rdf'))e.insertAdjacentHTML('afterend','<div class="ftb"><b>rental<i></i></b><span>Borrow more. Own less.</span></div>')})}
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
 /* ===== earnings report ===== */
-const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[6200,9800,8400,12600,15100,18400],IT=[['Canon DSLR 200D','camera',7200],['Royal Enfield Classic',  'bike',6000],['Camping tent','box',2400],['Bosch drill kit','drill',1700],['PS5 console','phone',1100]];
+const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[0,0,0,0,0,0],IT=[];
 window.INI=5;const k=n=>n>=1000?'₹'+(n/1000).toFixed(1).replace('.0','')+'k':'₹'+n;
 PAGES.insights=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*100):0,r=Math.max(1,Math.round(t/1670)),sc=t/18400,mx=Math.max(...MV);
  const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');
@@ -751,7 +748,7 @@ PAGES.insights=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*
 const sp=`<svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 34L14 26L26 29L38 16L50 18L62 4"/></svg>`;
 const _d=draw;draw=function(){_d();const a=$('app');
  if(T=='rent'&&!a.querySelector('.bw')){const h=a.querySelector('.hi');if(h)h.insertAdjacentHTML('beforebegin','<div class="bw">rental<i></i></div>')}
- if(T=='lend'){const s=a.querySelector('.stt');if(s&&!a.querySelector('.rep')){s.querySelector('div:nth-child(3) b').textContent=inr(MV[5]);s.insertAdjacentHTML('afterend',`<button class="rep" onclick="go('insights')"><div><small>Earnings report · Dec</small><b>${inr(MV[5])}</b><em>▲ 22% vs Nov</em></div>${sp}${ic('chev',20)}</button>`)}}
+ 
  if(T=='me'){const al=a.querySelector('.alls');if(al&&!al.querySelector('[data-r]'))al.insertAdjacentHTML('afterbegin','<div data-r="1">'+rowsOf([['wallet','Earnings report',"go('insights')",inr(MV[5])+' this month']])+'</div>')}
  fix()};
 const _p=drawPg;drawPg=function(){_p();fix()};
@@ -850,7 +847,7 @@ draw();if(STACK.length)drawPg();
 </style>
 <script>
 (function(){
-const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[6200,9800,8400,12600,15100,18400],IT=[['Canon DSLR 200D','camera',7200],['Royal Enfield Classic',  'bike',6000],['Camping tent','box',2400],['Bosch drill kit','drill',1700],['PS5 console','phone',1100]];
+const MO=['Jul','Aug','Sep','Oct','Nov','Dec'],MV=[0,0,0,0,0,0],IT=[];
 window.INI=5;const k=n=>n>=1000?'₹'+(n/1000).toFixed(1).replace('.0','')+'k':'₹'+n;
 PAGES.myearning=()=>{const i=INI,t=MV[i],pv=MV[i-1]||0,d=pv?Math.round((t-pv)/pv*100):0,r=Math.max(1,Math.round(t/1670)),sc=t/18400,mx=Math.max(...MV);
  const bars=MV.map((v,j)=>{const h=v/mx*92,x=14+j*48;return `<rect x="${x}" y="${110-h}" width="34" height="${h}" rx="8" fill="${j==i?'#FFC400':'var(--l)'}" onclick="INI=${j};drawPg()"/><text class="${j==i?'v':''}" x="${x+17}" y="${104-h}">${k(v)}</text><text x="${x+17}" y="126">${MO[j]}</text>`}).join('');

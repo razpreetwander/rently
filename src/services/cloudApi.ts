@@ -93,7 +93,7 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
       if (typeof res.url === 'string' && res.url.startsWith('https://')) {
         return res.url;
       }
-      throw new Error('Invalid R2 upload URL');
+      throw new Error('Invalid R2 upload URL returned');
     } else if (idToken) {
       const blob = dataUrlToBlob(dataUrl);
       const res = await fetch(`${WORKER_URL}/upload`, {
@@ -104,18 +104,21 @@ export async function uploadImageWithBackup(dataUrl: string, idToken?: string): 
         },
         body: blob,
       });
-      if (!res.ok) throw new Error(`R2 upload failed: ${res.status}`);
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${body || 'R2 upload failed'}`);
+      }
       const json = (await res.json()) as { url?: string };
       if (typeof json.url === 'string' && json.url.startsWith('https://')) {
         return json.url;
       }
       throw new Error('Missing https URL from R2 /upload');
     }
+    throw new Error('Not logged in with Firebase');
   } catch (err) {
     logCloudError('R2Upload', err);
+    throw err instanceof Error ? err : new Error(String(err));
   }
-
-  throw new Error('Photo upload failed');
 }
 
 export async function pingSupabase(): Promise<void> {

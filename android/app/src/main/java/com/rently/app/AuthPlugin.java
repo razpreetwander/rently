@@ -1,37 +1,30 @@
 package com.rently.app;
 
 import android.app.Activity;
-import android.os.CancellationSignal;
+import android.content.Intent;
 import android.util.Log;
-import androidx.annotation.NonNull;
-import androidx.credentials.Credential;
-import androidx.credentials.CredentialManager;
-import androidx.credentials.CredentialManagerCallback;
-import androidx.credentials.CustomCredential;
-import androidx.credentials.GetCredentialRequest;
-import androidx.credentials.GetCredentialResponse;
-import androidx.credentials.exceptions.GetCredentialCancellationException;
-import androidx.credentials.exceptions.GetCredentialException;
+import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 @CapacitorPlugin(name = "NativeAuth")
 public class AuthPlugin extends Plugin {
     private static final String TAG = "RentlyAuth";
-    private final Executor executor = Executors.newSingleThreadExecutor();
 
     @PluginMethod
     public void googleLogin(PluginCall call) {
@@ -50,109 +43,58 @@ public class AuthPlugin extends Plugin {
         }
 
         String serverClientId = getContext().getString(resId);
-        // Use GetSignInWithGoogleOption so the Google account chooser always opens reliably
-        GetSignInWithGoogleOption signInOption = new GetSignInWithGoogleOption.Builder(serverClientId)
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(serverClientId)
+            .requestEmail()
             .build();
 
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
-            .addCredentialOption(signInOption)
-            .build();
-
-        CredentialManager cm = CredentialManager.create(getContext());
-        activity.runOnUiThread(() -> cm.getCredentialAsync(
-            activity,
-            request,
-            new CancellationSignal(),
-            executor,
-            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                @Override
-                public void onResult(GetCredentialResponse result) {
-                    handleCredentialResult(call, result);
-                }
-
-                @Override
-                public void onError(@NonNull GetCredentialException e) {
-                    if (e instanceof GetCredentialCancellationException) {
-                        call.reject("Sign-in cancelled");
-                        return;
-                    }
-                    Log.w(TAG, "GetSignInWithGoogleOption failed, trying GetGoogleIdOption: " + e.getMessage());
-                    tryOneTapFallback(activity, cm, serverClientId, call);
-                }
-            }
-        ));
+        GoogleSignInClient client = GoogleSignIn.getClient(activity, gso);
+        // Sign out previous Google account cache so user can pick any account cleanly
+        client.signOut().addOnCompleteListener(task -> {
+            Intent signInIntent = client.getSignInIntent();
+            startActivityForResult(call, signInIntent, "handleGoogleSignInResult");
+        });
     }
 
-    private void tryOneTapFallback(
-        Activity activity,
-        CredentialManager cm,
-        String serverClientId,
-        PluginCall call
-    ) {
-        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-            .setServerClientId(serverClientId)
-            .setFilterByAuthorizedAccounts(false)
-            .build();
-
-        GetCredentialRequest req = new GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build();
-
-        activity.runOnUiThread(() -> cm.getCredentialAsync(
-            activity,
-            req,
-            new CancellationSignal(),
-            executor,
-            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                @Override
-                public void onResult(GetCredentialResponse result) {
-                    handleCredentialResult(call, result);
-                }
-
-                @Override
-                public void onError(@NonNull GetCredentialException e) {
-                    Log.e(TAG, "Google login failed", e);
+    @ActivityCallback
+    private void handleGoogleSignInResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+        try {
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            String idToken = account != null ? account.getIdToken() : null;
+            if (idToken == null || idToken.isEmpty()) {
+                call.reject("Google ID token is empty (check SHA-1 & Web Client ID in Firebase)");
+                return;
+            }
+            AuthCredential firebaseCred = GoogleAuthProvider.getCredential(idToken, null);
+            FirebaseAuth.getInstance().signInWithCredential(firebaseCred)
+                .addOnSuccessListener(authResult -> {
+                    FirebaseUser u = authResult.getUser();
+                    String name = u != null && u.getDisplayName() != null ? u.getDisplayName() : "User";
+                    String email = u != null && u.getEmail() != null ? u.getEmail() : "";
+                    Log.d(TAG, "Logged in: " + name + " <" + email + ">");
+                    JSObject ret = new JSObject();
+                    ret.put("success", true);
+                    ret.put("uid", u != null ? u.getUid() : "");
+                    ret.put("name", name);
+                    ret.put("email", email);
+                    call.resolve(ret);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Firebase signInWithCredential failed", e);
                     try {
                         FirebaseCrashlytics.getInstance().recordException(e);
                     } catch (Exception ignored) {}
-                    call.reject("Google Sign-In error: " + e.getMessage());
-                }
-            }
-        ));
-    }
-
-    private void handleCredentialResult(PluginCall call, GetCredentialResponse result) {
-        Credential cred = result.getCredential();
-        if (cred instanceof CustomCredential &&
-            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(cred.getType())) {
+                    call.reject("Firebase login failed: " + e.getMessage());
+                });
+        } catch (ApiException e) {
+            Log.e(TAG, "GoogleSignIn ApiException code=" + e.getStatusCode(), e);
             try {
-                GoogleIdTokenCredential googleCred = GoogleIdTokenCredential.createFrom(cred.getData());
-                AuthCredential firebaseCred = GoogleAuthProvider.getCredential(googleCred.getIdToken(), null);
-                FirebaseAuth.getInstance().signInWithCredential(firebaseCred)
-                    .addOnSuccessListener(authResult -> {
-                        FirebaseUser u = authResult.getUser();
-                        String name = u != null && u.getDisplayName() != null ? u.getDisplayName() : "User";
-                        String email = u != null && u.getEmail() != null ? u.getEmail() : "";
-                        Log.d(TAG, "Logged in: " + name + " <" + email + ">");
-                        JSObject ret = new JSObject();
-                        ret.put("success", true);
-                        ret.put("uid", u != null ? u.getUid() : "");
-                        ret.put("name", name);
-                        ret.put("email", email);
-                        call.resolve(ret);
-                    })
-                    .addOnFailureListener(e -> {
-                        Log.e(TAG, "Firebase signInWithCredential failed", e);
-                        try {
-                            FirebaseCrashlytics.getInstance().recordException(e);
-                        } catch (Exception ignored) {}
-                        call.reject("Firebase login failed: " + e.getMessage());
-                    });
-            } catch (Exception e) {
-                call.reject("Invalid Google credential: " + e.getMessage());
-            }
-        } else {
-            call.reject("Unexpected credential type");
+                FirebaseCrashlytics.getInstance().recordException(e);
+            } catch (Exception ignored) {}
+            call.reject("Google Sign-In failed (code " + e.getStatusCode() + "): " + e.getMessage());
         }
     }
 
