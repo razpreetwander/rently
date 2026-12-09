@@ -49,8 +49,7 @@ public class AuthPlugin extends Plugin {
             .build();
 
         GoogleSignInClient client = GoogleSignIn.getClient(activity, gso);
-        // Sign out previous Google account cache so user can pick any account cleanly
-        client.signOut().addOnCompleteListener(task -> {
+        activity.runOnUiThread(() -> {
             Intent signInIntent = client.getSignInIntent();
             startActivityForResult(call, signInIntent, "handleGoogleSignInResult");
         });
