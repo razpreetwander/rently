@@ -3,6 +3,80 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 let activeMap: maplibregl.Map | null = null;
 let activeMarker: maplibregl.Marker | null = null;
+let activeCircleData: { lat: number; lng: number; km: number } | null = null;
+
+function createCircleGeoJSON(lat: number, lng: number, radiusKm: number, points = 64) {
+  const coords: [number, number][] = [];
+  const earthR = 6371;
+  const d = Math.max(0.2, radiusKm) / earthR;
+  const latRad = (lat * Math.PI) / 180;
+  const lngRad = (lng * Math.PI) / 180;
+
+  for (let i = 0; i <= points; i++) {
+    const brng = (2 * Math.PI * i) / points;
+    const pLat = Math.asin(
+      Math.sin(latRad) * Math.cos(d) + Math.cos(latRad) * Math.sin(d) * Math.cos(brng)
+    );
+    const pLng =
+      lngRad +
+      Math.atan2(
+        Math.sin(brng) * Math.sin(d) * Math.cos(latRad),
+        Math.cos(d) - Math.sin(latRad) * Math.sin(pLat)
+      );
+    coords.push([(pLng * 180) / Math.PI, (pLat * 180) / Math.PI]);
+  }
+
+  return {
+    type: 'FeatureCollection' as const,
+    features: [
+      {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'Polygon' as const,
+          coordinates: [coords],
+        },
+      },
+    ],
+  };
+}
+
+function zoomForRadius(km: number): number {
+  if (km <= 1) return 13.8;
+  if (km <= 3) return 12.4;
+  if (km <= 5) return 11.6;
+  if (km <= 10) return 10.6;
+  if (km <= 25) return 9.3;
+  return 8.3;
+}
+
+function applyCircleLayer(map: maplibregl.Map, lat: number, lng: number, km: number) {
+  const geo = createCircleGeoJSON(lat, lng, km);
+  const src = map.getSource('radius-circle') as maplibregl.GeoJSONSource | undefined;
+  if (src) {
+    src.setData(geo);
+  } else {
+    map.addSource('radius-circle', { type: 'geojson', data: geo });
+    map.addLayer({
+      id: 'radius-fill',
+      type: 'fill',
+      source: 'radius-circle',
+      paint: {
+        'fill-color': '#FFC400',
+        'fill-opacity': 0.22,
+      },
+    });
+    map.addLayer({
+      id: 'radius-stroke',
+      type: 'line',
+      source: 'radius-circle',
+      paint: {
+        'line-color': '#111111',
+        'line-width': 2,
+      },
+    });
+  }
+}
 
 export async function reverseGeocode(lat: number, lng: number): Promise<string> {
   try {
@@ -71,12 +145,12 @@ export function mountLocationMap(
     activeMarker = null;
   }
 
-  const zoom = radiusKm <= 2 ? 14 : radiusKm <= 5 ? 12.5 : radiusKm <= 15 ? 11 : 9.8;
+  activeCircleData = { lat, lng, km: radiusKm };
 
   const map = new maplibregl.Map({
     container,
     center: [lng, lat],
-    zoom,
+    zoom: zoomForRadius(radiusKm),
     attributionControl: false,
     style: {
       version: 8,
@@ -107,14 +181,29 @@ export function mountLocationMap(
     .setLngLat([lng, lat])
     .addTo(map);
 
+  map.on('load', () => {
+    if (activeCircleData) {
+      applyCircleLayer(map, activeCircleData.lat, activeCircleData.lng, activeCircleData.km);
+    }
+  });
+
+  const updatePoint = (newLat: number, newLng: number) => {
+    marker.setLngLat([newLng, newLat]);
+    const km = activeCircleData?.km || radiusKm;
+    activeCircleData = { lat: newLat, lng: newLng, km };
+    if (map.isStyleLoaded()) {
+      applyCircleLayer(map, newLat, newLng, km);
+    }
+    onPick?.({ lat: newLat, lng: newLng });
+  };
+
   marker.on('dragend', () => {
     const pos = marker.getLngLat();
-    onPick?.({ lat: pos.lat, lng: pos.lng });
+    updatePoint(pos.lat, pos.lng);
   });
 
   map.on('click', (e: maplibregl.MapMouseEvent) => {
-    marker.setLngLat([e.lngLat.lng, e.lngLat.lat]);
-    onPick?.({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    updatePoint(e.lngLat.lat, e.lngLat.lng);
   });
 
   activeMap = map;
@@ -123,13 +212,20 @@ export function mountLocationMap(
 
 export function updateMapZoom(radiusKm: number, lat?: number, lng?: number): void {
   if (!activeMap) return;
-  const zoom = radiusKm <= 2 ? 14 : radiusKm <= 5 ? 12.5 : radiusKm <= 15 ? 11 : 9.8;
+  const center = activeMap.getCenter();
+  const cLat = typeof lat === 'number' ? lat : center.lat;
+  const cLng = typeof lng === 'number' ? lng : center.lng;
+
+  activeCircleData = { lat: cLat, lng: cLng, km: radiusKm };
+  if (activeMap.isStyleLoaded()) {
+    applyCircleLayer(activeMap, cLat, cLng, radiusKm);
+  }
+  if (activeMarker) {
+    activeMarker.setLngLat([cLng, cLat]);
+  }
   activeMap.easeTo({
-    center: typeof lat === 'number' && typeof lng === 'number' ? [lng, lat] : activeMap.getCenter(),
-    zoom,
+    center: [cLng, cLat],
+    zoom: zoomForRadius(radiusKm),
     duration: 350,
   });
-  if (activeMarker && typeof lat === 'number' && typeof lng === 'number') {
-    activeMarker.setLngLat([lng, lat]);
-  }
 }

@@ -316,7 +316,7 @@ set:()=>pgh('Settings')+`<div class="pad">${[['loc','Use my current location'],[
 help:()=>pgh('Help')+`<div class="pad">${[['How do I rent something?','Open an item, choose days, send a request. The owner accepts and you meet to pick it up.'],['What is the deposit?','A refundable amount held until the item is returned safely.'],['How do requests work?','Post what you need. People nearby who have it will contact you.'],['Is it safe?','Verified owners have ID checked. Always inspect items at pickup.']].map(f=>`<details class="row" style="display:block"><summary style="list-style:none;cursor:pointer">${f[0]}</summary><p style="font-weight:500;color:var(--m);margin-top:8px;font-size:13.5px">${f[1]}</p></details>`).join('')}<div style="margin-top:20px"><button class="btn" onclick="toast('Support will call you')">Contact support</button></div></div>`,
 loc:()=>pgh('Rent near you')+`<div class="map"><svg id="mp" viewBox="0 0 320 220" width="100%"><g stroke="#fff" stroke-width="7" fill="none"><path d="M0 60 320 90M0 150 320 130M70 0 100 220M210 0 190 220"/></g><g stroke="#dde0e5" stroke-width="2" fill="none"><path d="M0 20 320 40M0 190 320 180M150 0 140 220M20 0 30 220M280 0 290 220"/></g><circle id="rc" cx="160" cy="110" r="60" fill="rgba(255,196,0,.28)" stroke="#FFC400" stroke-width="2.5"/><circle cx="160" cy="110" r="9" fill="#111"/><circle cx="160" cy="110" r="3.5" fill="#FFC400"/></svg></div>
  <div class="pad"><div class="kmb" id="kmv" style="margin-top:14px"></div><input type="range" id="kmr" min="1" max="50" value="${LOC.km}" oninput="LOC.km=+this.value;mapUpd()"><div class="chips" style="padding:6px 0">${[1,3,5,10,25,50].map(k=>`<button class="chip" onclick="LOC.km=${k};drawPg()">${k} km</button>`).join('')}</div>
- <label class="lab">Area</label><div class="chips" style="padding:0;flex-wrap:wrap">${AREAS.map(x=>`<button class="chip ${LOC.area==x?'on':''}" onclick="LOC.area='${x}';drawPg()">${x}</button>`).join('')}</div>
+ <div id="loc-selected" class="gm" style="margin-top:10px">Selected: <b>${LOC.area}</b> (${LOC.km} km)</div>
  <button class="btn o" style="margin-top:16px" onclick="LOC.area='Current location';drawPg();toast('Using your current location')">${ic('locate',18)}Use my current location</button></div>
  <div class="bar"><div class="t"><b id="cn"></b><small>items nearby</small></div><button class="btn" onclick="back();draw()">Apply</button></div>`,
 item:id=>{const l=L.find(x=>x.id==id);return pgh('Details')+`<div class="th" style="width:auto;height:190px;margin:4px 18px 0;border-radius:26px">${ic(ICO[l.c],64)}<em style="font-size:12px;padding:4px 10px">${l.c}</em></div>
@@ -448,7 +448,7 @@ const bar=t=>`<div class="bar"><button class="btn" onclick="obN()">${t}</button>
 window.obDraw=function(){const o=$('ob');if(!OB.on){o.style.display='none';return}o.style.display='block';const s=OB.s;let h='';
  if(s==0)h=`<div class="obh"><div class="obl">rental.</div><div class="skw">${SKY}<div class="dv">${SC(200)}</div></div></div><div class="obs"><h1>Rent anything.<br>Nearby.</h1><p>Rooms, bikes, cameras and more, from verified people around you.</p><button class="gb" onclick="obG()">${GG}Continue with Google</button><p class="fine">By continuing you agree to our <u onclick="go('terms')">Terms</u> and <u onclick="go('privacy')">Privacy Policy</u>.</p></div>`;
  else if(s==1)h=obTop(1)+`<div class="obp"><div class="obi"><div><h1>Tell us about you</h1><p>This builds your rental. profile.</p></div>${SC(104)}</div><div class="gm">${ic('check',16)}Signed in with Google · ${OB.email}</div><label class="lab">Full name</label><input class="in" value="${OB.name}" oninput="OB.name=this.value" placeholder="As on your ID" autocomplete="name"><label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" value="${OB.phone}" inputmode="numeric" maxlength="10" placeholder="10-digit number" oninput="this.value=this.value.replace(/\\D/g,'');OB.phone=this.value"></div><label class="lab">I am here to</label><div class="opt t3">${[['Rent','Borrow things'],['Lend','Earn from idle stuff'],['Both','Do it all']].map(x=>`<button class="${OB.intent==x[0]?'on':''}" onclick="OB.intent='${x[0]}';obDraw()">${x[0]}<small>${x[1]}</small></button>`).join('')}</div></div>`+bar('Continue');
- else if(s==2)h=obTop(2)+`<div class="obp"><div class="obi"><div><h1>Where are you?</h1><p>We show rentals within your radius. Change it anytime.</p></div>${SC(104)}</div><button class="btn o" style="margin-top:14px" onclick="obLoc()">${ic('locate',18)}Use my current location</button><label class="lab">Or pick your area</label><div class="chips" style="padding:0;flex-wrap:wrap">${AREAS.map(x=>`<button class="chip ${OB.area==x?'on':''}" onclick="OB.area='${x}';obDraw()">${x}</button>`).join('')}</div>${OB.area=='Current location'?`<div class="gm">${ic('check',16)}Using your current location</div>`:''}<label class="lab">Pincode (optional)</label><input class="in" value="${OB.pin}" inputmode="numeric" maxlength="6" placeholder="110092" oninput="this.value=this.value.replace(/\\D/g,'');OB.pin=this.value"><label class="lab">Show items within</label><div class="chips" style="padding:0;flex-wrap:wrap">${[1,3,5,10,25].map(k=>`<button class="chip ${LOC.km==k?'on':''}" onclick="LOC.km=${k};obDraw()">${k} km</button>`).join('')}</div></div>`+bar('Continue');
+ else if(s==2)h=obTop(2)+`<div class="obp"><div class="obi"><div><h1>Where are you?</h1><p>We show rentals within your radius. Change it anytime.</p></div>${SC(104)}</div><button class="btn o" style="margin-top:14px" onclick="obLoc()">${ic('locate',18)}Use my current location</button><label class="lab">Or search your city / area</label><div style="display:flex;gap:8px"><input class="in" id="ob-osm-q" value="${OB.area && OB.area!=='Current location' ? OB.area : ''}" placeholder="Type city or area…" oninput="debouncedObOsm(this.value)"></div><div id="ob-osm-res" class="chips" style="padding:6px 0 0;flex-wrap:wrap"></div>${OB.area=='Current location'?`<div class="gm">${ic('check',16)}Using your current location</div>`:''}<label class="lab">Pincode (optional)</label><input class="in" value="${OB.pin}" inputmode="numeric" maxlength="6" placeholder="110092" oninput="this.value=this.value.replace(/\\D/g,'');OB.pin=this.value"><label class="lab">Show items within</label><div class="chips" style="padding:0;flex-wrap:wrap">${[1,3,5,10,25].map(k=>`<button class="chip ${LOC.km==k?'on':''}" onclick="LOC.km=${k};obDraw()">${k} km</button>`).join('')}</div></div>`+bar('Continue');
  else h=obTop(3)+`<div class="obp"><div class="obi"><div><h1>One last thing</h1><p>Please read and accept before you start.</p></div>${SC(104)}</div><ul class="rl">${['rental. only connects people. We do not own, inspect or insure any item.','We are not responsible for loss, theft, damage or disputes between users.','Inspect items at pickup, keep chats in the app and meet in public places.'].map(t=>`<li>${ic('shield',18)}<span>${t}</span></li>`).join('')}</ul><button class="ck ${OB.t1?'on':''}" onclick="OB.t1=!OB.t1;obDraw()"><span class="bx">${OB.t1?ic('check',16):''}</span><span>I understand that rental. is not liable for the loss or damage of any item. <u onclick="event.stopPropagation();go('disclaimer')">Read more</u></span></button><button class="ck ${OB.t2?'on':''}" onclick="OB.t2=!OB.t2;obDraw()"><span class="bx">${OB.t2?ic('check',16):''}</span><span>I agree to the <u onclick="event.stopPropagation();go('terms')">Terms of service</u> and <u onclick="event.stopPropagation();go('privacy')">Privacy policy</u>.</span></button></div>`+bar('I agree and continue');
  o.innerHTML=h};
 window.obG=()=>{const b=document.querySelector('.gb');b.textContent='Signing in…';/* TODO: replace with real Google Sign-In (Google Identity Services / Firebase Auth) */setTimeout(()=>{OB.email='you@gmail.com';OB.s=1;obDraw()},900)};
@@ -628,8 +628,8 @@ const DN=(a,b)=>`STACK=[['done',['${a}','${b}']]];drawPg()`;
 const CH=(a,k)=>`<div class="chips" style="padding:0;flex-wrap:wrap">${a.map((x,i)=>`<button class="chip ${i==0?'on':''}" onclick="this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${x}</button>`).join('')}</div>`;
 const FD=(l,ph)=>`<label class="lab">${l}</label><input class="in" placeholder="${ph}">`;
 /* login with mobile */
-PAGES.otp=()=>pgh('Mobile login')+`<div class="pad">${Q('Enter your mobile number','We send a 4-digit OTP. In this demo any code works.')}<label class="lab">Mobile number</label><div class="ph"><span>+91</span><input class="in" id="mo" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div><div id="otw" style="display:none"><label class="lab">OTP</label><input class="in" id="ot" inputmode="numeric" maxlength="4" placeholder="----" style="letter-spacing:.5em;text-align:center"></div></div><div class="bar"><button class="btn" id="otb" onclick="otpGo()">Send OTP</button></div>`;
-window.otpGo=()=>{const m=$('mo'),w=$('otw');if(w.style.display=='none'){if(!/^[6-9]\d{9}$/.test(m.value))return toast('Enter a valid 10-digit number');w.style.display='block';$('otb').textContent='Verify and continue';return}if($('ot').value.length<4)return toast('Enter the 4-digit OTP');OB.phone=m.value;OB.email='mobile OTP';OB.s=1;STACK=[];drawPg();obDraw()};
+
+
 const _o=window.obDraw;window.obDraw=function(){_o();const o=$('ob');if(!OB.on)return;if(OB.s==0){const g=o.querySelector('.gb');if(g)g.insertAdjacentHTML('afterend',``)}if(OB.s==1)o.innerHTML=o.innerHTML.replace('Signed in with Google · mobile OTP','Verified with mobile OTP')};
 obDraw();
 /* more pages */
@@ -1593,6 +1593,131 @@ draw();if(STACK.length)drawPg();
             };
           });
         };
+      }
+    }
+  };
+})();
+</script>
+
+
+<script>
+(function(){
+  let _obTm = null;
+  window.debouncedObOsm = function(q) {
+    clearTimeout(_obTm);
+    const box = document.getElementById('ob-osm-res');
+    if (!q || q.trim().length < 2) { if (box) box.innerHTML = ''; return; }
+    _obTm = setTimeout(async () => {
+      if (!window.__RENTAL_NATIVE__ || !window.__RENTAL_NATIVE__.searchAreaOSM) return;
+      const list = await window.__RENTAL_NATIVE__.searchAreaOSM(q.trim());
+      if (!box) return;
+      if (!list.length) { box.innerHTML = '<small style="color:var(--m)">No area found</small>'; return; }
+      box.innerHTML = list.map((it, idx) =>
+        '<button type="button" class="chip" data-idx="' + idx + '">' + it.name + '</button>'
+      ).join('');
+      box.querySelectorAll('button').forEach((b, idx) => {
+        b.onclick = function() {
+          const picked = list[idx];
+          OB.area = picked.name;
+          LOC.lat = picked.lat;
+          LOC.lng = picked.lng;
+          LOC.area = picked.name;
+          obDraw();
+          toast('Selected: ' + picked.name);
+        };
+      });
+    }, 350);
+  };
+
+  // Reverse-geocode GPS in obLoc
+  window.obLoc = async function() {
+    toast('Finding your GPS location…');
+    try {
+      const pos = await window.__RENTAL_NATIVE__.getCurrentLocation();
+      LOC.lat = pos.lat;
+      LOC.lng = pos.lng;
+      const areaName = window.__RENTAL_NATIVE__.reverseGeocode
+        ? await window.__RENTAL_NATIVE__.reverseGeocode(pos.lat, pos.lng)
+        : 'Current location';
+      OB.area = areaName;
+      LOC.area = areaName;
+      obDraw();
+      window.syncFromSupabase();
+    } catch (e) {
+      toast('Allow GPS location or search your area below');
+    }
+  };
+
+  // Live OSM suggestions + real km circle updates in PAGES.loc
+  let _locTm = null;
+  const _prevDrawPg = window.drawPg;
+  window.drawPg = function() {
+    if (_prevDrawPg) _prevDrawPg();
+    const s = STACK[STACK.length - 1];
+    if (s && s[0] === 'loc' && window.__RENTAL_NATIVE__) {
+      const osmInput = document.getElementById('osm-q');
+      const resEl = document.getElementById('osm-res');
+      if (osmInput && !osmInput.dataset.live) {
+        osmInput.dataset.live = '1';
+        osmInput.addEventListener('input', function() {
+          clearTimeout(_locTm);
+          const q = this.value.trim();
+          if (q.length < 2) { if (resEl) resEl.innerHTML = ''; return; }
+          _locTm = setTimeout(async () => {
+            if (resEl) resEl.innerHTML = '<small style="color:var(--m)">Searching OpenStreetMap…</small>';
+            const list = await window.__RENTAL_NATIVE__.searchAreaOSM(q);
+            if (!resEl) return;
+            if (!list.length) { resEl.innerHTML = '<small style="color:var(--m)">No area found</small>'; return; }
+            resEl.innerHTML = list.map((item, idx) =>
+              '<button class="chip" style="margin:4px 4px 0 0" data-i="' + idx + '">' + item.name + '</button>'
+            ).join('');
+            resEl.querySelectorAll('button').forEach((btn, idx) => {
+              btn.onclick = function() {
+                const picked = list[idx];
+                LOC.lat = picked.lat;
+                LOC.lng = picked.lng;
+                LOC.area = picked.name;
+                window.__RENTAL_NATIVE__.updateMapZoom(LOC.km, picked.lat, picked.lng);
+                const sel = document.getElementById('loc-selected');
+                if (sel) sel.innerHTML = 'Selected: <b>' + LOC.area + '</b> (' + LOC.km + ' km)';
+                resEl.innerHTML = '';
+                toast('Area: ' + picked.name);
+                window.syncFromSupabase();
+              };
+            });
+          }, 350);
+        });
+      }
+
+      // Wire GPS button in PAGES.loc to real GPS + reverseGeocode + map circle update
+      const gpsBtn = [...document.querySelectorAll('#pg-root button')].find(b => b.textContent.includes('Use my current location'));
+      if (gpsBtn) {
+        gpsBtn.onclick = async function() {
+          toast('Finding your GPS location…');
+          try {
+            const pos = await window.__RENTAL_NATIVE__.getCurrentLocation();
+            LOC.lat = pos.lat;
+            LOC.lng = pos.lng;
+            LOC.area = await window.__RENTAL_NATIVE__.reverseGeocode(pos.lat, pos.lng);
+            window.__RENTAL_NATIVE__.updateMapZoom(LOC.km, pos.lat, pos.lng);
+            const sel = document.getElementById('loc-selected');
+            if (sel) sel.innerHTML = 'Selected: <b>' + LOC.area + '</b> (' + LOC.km + ' km)';
+            toast('Location: ' + LOC.area);
+            window.syncFromSupabase();
+          } catch (e) {
+            toast('Allow GPS location permission');
+          }
+        };
+      }
+
+      // Update km circle when slider moves
+      const kmr = document.getElementById('kmr');
+      if (kmr) {
+        kmr.addEventListener('input', function() {
+          window.__RENTAL_NATIVE__.updateMapZoom(+this.value, LOC.lat || 28.6139, LOC.lng || 77.2090);
+          const sel = document.getElementById('loc-selected');
+          if (sel) sel.innerHTML = 'Selected: <b>' + LOC.area + '</b> (' + this.value + ' km)';
+        });
       }
     }
   };
